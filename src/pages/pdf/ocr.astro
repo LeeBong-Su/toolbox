@@ -1,0 +1,14 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import OcrTool from '@/features/pdf/OcrTool';
+import { getTool } from '@/tools/registry';
+---
+
+<ToolLayout tool={getTool('pdf', 'ocr')}>
+  <OcrTool client:load />
+  <Fragment slot="help">
+    <p>Tesseract OCR(tesseract.js)를 브라우저 안에서 돌려서 이미지·스캔 PDF의 글자를 뽑아요. 파일은 어디에도 올리지 않아요. PDF는 쪽마다 300dpi로 그려서 인식해요.</p>
+    <p>잘 되는 경우: 반듯하게 스캔한 문서, 화면 캡처, 인쇄된 글자. 잘 안 되는 경우: 손글씨, 기울어지거나 휘어진 사진, 아주 작은 글자, 배경 무늬가 진한 이미지. 사진은 문서가 화면을 꽉 채우게 똑바로 찍으면 결과가 훨씬 좋아요.</p>
+    <p>신뢰도 70% 미만인 단어는 오른쪽 미리보기에 빨간 칸으로 표시돼요. 한국어+영어로 읽을 때 한글 단어가 영어로 잘못 읽히면(신뢰도 40% 미만) 그 자리만 한국어 모델로 다시 읽어서 고치고, 노란 칸으로 표시해요. 숫자·계좌번호처럼 틀리면 안 되는 내용은 꼭 원본과 대조해 주세요.</p>
+  </Fragment>
+</ToolLayout>

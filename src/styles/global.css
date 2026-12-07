@@ -210,7 +210,8 @@ textarea.input {
   line-height: 1.55;
 }
 .input.mono, textarea.mono { font-size: 13.5px; }
-label.field {
+label.field,
+div.field {
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -376,6 +377,14 @@ a.tool-card:hover {
 .table td:first-child {
   text-align: center;
 }
+
+/* OCR 결과 */
+.ocr-text { min-height: 420px; resize: vertical; white-space: pre-wrap; line-height: 1.6; }
+.ocr-preview { position: relative; max-height: 560px; overflow: auto; border: 1px solid var(--border); border-radius: 8px; background: #fff; }
+.ocr-preview img { display: block; width: 100%; height: auto; }
+.ocr-preview svg { position: absolute; left: 0; top: 0; width: 100%; height: auto; aspect-ratio: auto; pointer-events: none; }
+.ocr-preview rect { fill: rgba(239, 68, 68, 0.22); stroke: #ef4444; stroke-width: 2; vector-effect: non-scaling-stroke; pointer-events: all; }
+.ocr-preview rect.fixed { fill: rgba(234, 179, 8, 0.22); stroke: #ca8a04; }
 
 /* 연봉 실수령액 비율 막대 */
 .salary-bar { display: flex; height: 14px; border-radius: 7px; overflow: hidden; gap: 2px; background: var(--surface-2); }

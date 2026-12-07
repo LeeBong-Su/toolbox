@@ -23,6 +23,7 @@
 | | TIFF → PDF (여러 쪽·팩스, 해상도 유지, 무손실) | `/pdf/tiff-to-pdf/` |
 | | PDF → 이미지 | `/pdf/to-image/` |
 | | 워터마크·페이지 번호 (글자·로고, 한글, 회전된 쪽 대응) | `/pdf/watermark/` |
+| | OCR 텍스트 추출 (이미지·스캔 PDF·캡처 붙여넣기, 한국어+영어) | `/pdf/ocr/` |
 | 이미지 | 이미지 변환·압축 (리사이즈, WebP/JPG/PNG) | `/image/convert/` |
 | | TIFF → PNG·JPG·WebP | `/image/tiff-to-image/` |
 | | HEIC → JPG·PNG·WebP (아이폰 사진, 여러 장) | `/image/heic/` |
@@ -59,6 +60,7 @@
 - [qrcode](https://github.com/soldair/node-qrcode), [jsQR](https://github.com/cozmo/jsQR): QR코드 만들기·읽기
 - [heic-to](https://github.com/hoppergee/heic-to) (libheif, LGPL-3.0): HEIC 디코딩. 수정 없이 별도 청크(워커)로만 불러온다
 - [@pdf-lib/fontkit](https://github.com/Hopding/fontkit): PDF에 한글 글꼴 넣기 (쓴 글자만 서브셋)
+- [tesseract.js](https://github.com/naptha/tesseract.js) (Apache-2.0): OCR. 엔진(wasm)·워커·학습 데이터(`@tesseract.js-data/kor`·`eng`, tessdata_best_int, Apache-2.0)를 빌드 때 `public/ocr/`로 복사해서 CDN 없이 같은 사이트에서 받는다 (`scripts/copy-ocr-assets.mjs`)
 - 글꼴 `public/fonts/ToolboxKR-SemiBold.woff`: [Pretendard](https://github.com/orioncactus/pretendard) 1.3.9 SemiBold(TTF)를 한글 11,172자·라틴·기호만 남겨 줄인 것. SIL OFL 1.1의 예약 글꼴 이름 조건에 따라 이름을 바꿨다 (`public/fonts/OFL.txt`)
 - Vitest: `src/lib`의 순수 로직 테스트
 

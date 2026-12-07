@@ -58,7 +58,7 @@ export const tools: Tool[] = [
   { slug: 'to-image', category: 'pdf', name: 'PDF → 이미지', description: 'PDF 페이지를 PNG·JPG로 저장', keywords: ['pdf to jpg', 'pdf to png', '변환'], status: 'ready', fileBased: true },
   { slug: 'compress', category: 'pdf', name: 'PDF 압축', description: 'PDF 용량 줄이기 (Ghostscript)', keywords: ['compress', '용량', '압축'], status: 'planned', fileBased: true, needsServer: true },
   { slug: 'office-to-pdf', category: 'pdf', name: 'Office → PDF', description: 'Word·Excel·PPT 문서를 PDF로', keywords: ['word', 'excel', 'ppt', 'docx', 'xlsx'], status: 'planned', fileBased: true, needsServer: true },
-  { slug: 'ocr', category: 'pdf', name: 'OCR 텍스트 추출', description: '스캔 PDF·이미지에서 한글 텍스트 추출', keywords: ['ocr', '문자 인식', '스캔'], status: 'planned', fileBased: true },
+  { slug: 'ocr', category: 'pdf', name: 'OCR 텍스트 추출', description: '스캔 PDF·이미지·캡처에서 한글·영문 텍스트 추출', keywords: ['ocr', '문자 인식', '글자 인식', '스캔', '텍스트 추출', '이미지 텍스트', 'tesseract'], status: 'ready', fileBased: true },
   { slug: 'watermark', category: 'pdf', name: '워터마크·페이지 번호', description: 'PDF에 대외비·로고 워터마크, 쪽 번호 넣기 (한글 지원)', keywords: ['watermark', 'page number', '쪽번호', '워터마크', '대외비', '페이지 번호', '로고', '도장'], status: 'ready', fileBased: true },
 
   // ── 이미지 ─────────────────────────────────
