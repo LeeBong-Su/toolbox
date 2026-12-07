@@ -78,7 +78,7 @@ export const tools: Tool[] = [
   { slug: 'url-encode', category: 'dev', name: 'URL 인코딩', description: '퍼센트 인코딩·디코딩(EUC-KR 포함), 쿼리 파라미터 분석', keywords: ['url', 'encode', 'decode', 'percent', 'encodeURIComponent', '쿼리', '퍼센트'], status: 'ready' },
   { slug: 'jwt', category: 'dev', name: 'JWT 디코더', description: 'JWT 헤더·페이로드, 만료 시각(KST), 서명 확인', keywords: ['jwt', 'token', '토큰', 'bearer', 'hs256', 'rs256', '만료'], status: 'ready' },
   { slug: 'hash', category: 'dev', name: '해시 생성', description: 'MD5·SHA-1·SHA-256/384/512, HMAC, 파일 체크섬 비교', keywords: ['hash', 'md5', 'sha1', 'sha256', 'sha512', 'hmac', 'checksum', '체크섬', '해시'], status: 'ready' },
-  { slug: 'sql', category: 'dev', name: 'SQL 포매터', description: 'SQL 들여쓰기 정리', keywords: ['sql', 'formatter', 'query'], status: 'planned' },
+  { slug: 'sql', category: 'dev', name: 'SQL 포매터', description: 'MySQL·MariaDB·Oracle·PostgreSQL 쿼리 정리', keywords: ['sql', 'formatter', 'query', '쿼리', '정렬', 'mysql', 'oracle', 'mariadb', 'beautify'], status: 'ready' },
 
   // ── 생활 계산기 ─────────────────────────────
   { slug: 'area', category: 'calc', name: '평 ↔ ㎡ 변환', description: '평수와 제곱미터 상호 변환', keywords: ['평', '제곱미터', 'm2', '면적', '평수'], status: 'ready' },
