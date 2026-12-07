@@ -46,7 +46,7 @@ export const tools: Tool[] = [
   { slug: 'calculator', category: 'date', name: '날짜 계산기', description: '두 날짜 사이 기간, 날짜·시각 더하기·빼기(초~년), D-day', keywords: ['date', 'diff', 'dday', '디데이', '기간', '며칠', '시간 더하기', '분 후', '시간 후'], status: 'ready' },
   { slug: 'age', category: 'date', name: '만 나이 계산기', description: '만 나이, 연 나이, 다음 생일, 띠', keywords: ['age', '나이', '생일', '띠'], status: 'ready' },
   { slug: 'workdays', category: 'date', name: '영업일 계산기', description: '한국 공휴일·대체공휴일을 빼고 영업일 계산', keywords: ['business day', 'workday', '근무일', '공휴일', '평일'], status: 'ready' },
-  { slug: 'lunar', category: 'date', name: '음력 ↔ 양력 변환', description: '음력 생일, 제사일 확인', keywords: ['lunar', '음력', '양력'], status: 'planned' },
+  { slug: 'lunar', category: 'date', name: '음력 ↔ 양력 변환', description: '음력 생일·제삿날의 해마다 양력 날짜, 윤달·간지·띠', keywords: ['lunar', '음력', '양력', '음력생일', '제사', '윤달', '간지', '띠', '설날', '추석'], status: 'ready' },
   { slug: 'timezone', category: 'date', name: '타임존 변환', description: '세계 시각 비교, 회의 시간 맞추기 (서머타임 반영)', keywords: ['timezone', 'utc', 'kst', '시차', '세계시계', '서머타임', 'dst', '회의', 'pst', 'est'], status: 'ready' },
   { slug: 'cron', category: 'date', name: 'cron 표현식 해석', description: 'cron 표현식 풀이와 다음 실행 시각 (타임존별)', keywords: ['cron', 'crontab', '스케줄', '크론', 'quartz', 'spring', '배치'], status: 'ready' },
 

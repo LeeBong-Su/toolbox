@@ -1,0 +1,13 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import LunarConverter from '@/features/date/LunarConverter';
+import { getTool } from '@/tools/registry';
+---
+
+<ToolLayout tool={getTool('date', 'lunar')}>
+  <LunarConverter client:load />
+  <Fragment slot="help">
+    <p>한국천문연구원 음력 데이터를 담은 <code>korean-lunar-calendar</code>로 계산해요. 양력 1000-02-13 ~ 2050-12-31(음력 1000-01-01 ~ 2050-11-18)을 변환할 수 있어요. 설날·추석 날짜는 공휴일 데이터와 2018~2027년치를 맞춰 봤어요.</p>
+    <p>음력 30일이 기념일인데 그해 그달이 29일까지면 29일(그믐)로 표시해요. 윤달 기념일은 윤달이 없는 해엔 평달로 보여 줘요. 집안마다 지내는 방식이 다를 수 있어요.</p>
+  </Fragment>
+</ToolLayout>
