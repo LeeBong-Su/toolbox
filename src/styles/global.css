@@ -293,6 +293,8 @@ a.tool-card:hover {
   font-weight: 600;
 }
 .badge.server { background: var(--warning-soft); }
+.badge.ok { background: var(--success-soft); color: var(--success); }
+.badge.warn { background: var(--warning-soft); }
 
 /* ── 도구 페이지 ─────────────────────────── */
 .breadcrumb {
@@ -372,6 +374,30 @@ a.tool-card:hover {
 .table td:first-child {
   text-align: center;
 }
+
+/* 타임존 */
+.tz-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.tz-cards .card + .card { margin-top: 0; }
+.tz-card.base { border-color: var(--primary); }
+.tz-card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.tz-card-head .small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tz-card-actions { display: flex; gap: 2px; flex-shrink: 0; }
+.tz-card-actions .btn { padding: 2px 7px; }
+.tz-time { font-size: 34px; font-weight: 700; line-height: 1.2; margin-top: 6px; }
+.tz-suggest { list-style: none; margin: 0; padding: 0; max-height: 200px; overflow: auto; border: 1px solid var(--border); border-radius: 8px; }
+.tz-suggest button { width: 100%; text-align: left; padding: 6px 10px; background: none; border: 0; color: inherit; cursor: pointer; font-size: 13px; }
+.tz-suggest button:hover { background: var(--surface-2); }
+.tz-grid { border-collapse: separate; border-spacing: 2px; font-size: 12px; }
+.tz-grid th { text-align: right; padding-right: 8px; white-space: nowrap; font-weight: 600; position: sticky; left: 0; background: var(--surface); }
+.tz-grid td { min-width: 34px; white-space: nowrap; text-align: center; padding: 6px 3px; border-radius: 4px; cursor: pointer; background: var(--surface-2); }
+.tz-grid td.work { background: color-mix(in srgb, var(--success) 22%, transparent); }
+.tz-grid td.night { background: color-mix(in srgb, var(--text-muted) 25%, transparent); color: var(--text-muted); }
+.tz-grid td.sel { outline: 2px solid var(--primary); }
+.tz-grid td.common { font-weight: 700; }
+.tz-grid sup { font-size: 9px; margin-left: 1px; }
+.tz-legend { padding: 1px 6px; border-radius: 4px; }
+.tz-legend.work { background: color-mix(in srgb, var(--success) 22%, transparent); }
+.tz-legend.night { background: color-mix(in srgb, var(--text-muted) 25%, transparent); }
 
 /* cron 필드 */
 .cron-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }

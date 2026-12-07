@@ -8,7 +8,6 @@
 | 분류 | 도구 | 구현 메모 |
 |---|---|---|
 | 날짜 | 음력 ↔ 양력 | `korean-lunar-calendar` (천문연구원 기준, 1000~2050년) |
-| 날짜 | 타임존 변환·세계 시계 | `src/lib/epoch.ts`의 `wallTimeToEpoch` 재사용 |
 | PDF | 워터마크·페이지 번호 | pdf-lib `drawText`. 한글은 폰트(Pretendard 서브셋)를 임베드해야 함 |
 | PDF | 비밀번호 걸기/풀기 | `qpdf-wasm` 검토 (pdf-lib는 암호화 미지원) |
 | PDF | OCR | `tesseract.js` + `kor` 학습 데이터 (내려받는 용량이 커서 첫 실행이 느림) |

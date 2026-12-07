@@ -1,0 +1,13 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import TimezoneConverter from '@/features/date/TimezoneConverter';
+import { getTool } from '@/tools/registry';
+---
+
+<ToolLayout tool={getTool('date', 'timezone')}>
+  <TimezoneConverter client:load />
+  <Fragment slot="help">
+    <p>기준 시각을 넣으면 추가한 도시들의 시각을 한 번에 보여 줘요. 도시 목록은 이 브라우저에 저장돼요. 미국·유럽의 서머타임은 날짜에 맞춰 자동으로 반영돼요(미국은 3월 둘째 일요일~11월 첫째 일요일, 유럽은 3월 마지막 일요일~10월 마지막 일요일).</p>
+    <p>'회의 시간 맞추기' 표의 열은 기준 타임존의 0~23시예요. 초록 칸은 그 도시의 근무 시간(09~18시)이고, 모든 도시가 초록인 열이 회의 잡기 좋은 시간이에요.</p>
+  </Fragment>
+</ToolLayout>
