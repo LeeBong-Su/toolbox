@@ -1,0 +1,13 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import LoanCalculator from '@/features/calc/LoanCalculator';
+import { getTool } from '@/tools/registry';
+---
+
+<ToolLayout tool={getTool('calc', 'loan')}>
+  <LoanCalculator client:load />
+  <Fragment slot="help">
+    <p><strong>원리금균등</strong>은 매달 같은 금액을 내요. <strong>원금균등</strong>은 매달 같은 원금에 남은 잔액만큼의 이자를 더해 내서, 처음 부담이 크지만 총이자는 가장 적어요. <strong>만기일시</strong>는 이자만 내다가 마지막 달에 원금을 한꺼번에 갚아요.</p>
+    <p>거치기간에는 이자만 내고, 남은 기간 동안 선택한 방식으로 원금을 갚아요. 이자는 매달 원 단위로 반올림해서 실제 은행 금액과 몇 원 차이 날 수 있어요. 중도상환수수료와 변동금리는 반영하지 않아요.</p>
+  </Fragment>
+</ToolLayout>

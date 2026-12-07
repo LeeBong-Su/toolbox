@@ -21,7 +21,6 @@
 | 개발자 | URL 인코딩, JWT, 해시, UUID | Web Crypto API (`crypto.subtle.digest`), MD5만 별도 구현 |
 | 개발자 | SQL 포매터 | `sql-formatter` (MySQL/MariaDB/Oracle 방언 지원) |
 | 계산기 | 연봉 실수령액 | 4대보험 요율·간이세액표는 해마다 바뀌므로 `src/data/<연도>.json`으로 분리 |
-| 계산기 | 대출 이자 | 원리금균등·원금균등·만기일시 상환표 |
 
 ## 2단계: 서버가 필요한 것
 
