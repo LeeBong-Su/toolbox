@@ -373,6 +373,16 @@ a.tool-card:hover {
   text-align: center;
 }
 
+/* 텍스트 비교 */
+.diff-table { width: 100%; border-collapse: collapse; font-size: 13px; table-layout: fixed; }
+.diff-table td { padding: 2px 8px; vertical-align: top; white-space: pre-wrap; word-break: break-word; }
+.diff-table td.ln { width: 44px; color: var(--text-muted); text-align: right; user-select: none; background: var(--surface-2); }
+.diff-table td.side.del { background: color-mix(in srgb, var(--danger) 12%, transparent); }
+.diff-table td.side.ins { background: color-mix(in srgb, var(--success) 12%, transparent); }
+.diff-gap td { text-align: center; color: var(--text-muted); background: var(--surface-2); }
+mark.diff-del { background: color-mix(in srgb, var(--danger) 30%, transparent); color: inherit; text-decoration: line-through; border-radius: 3px; }
+mark.diff-ins { background: color-mix(in srgb, var(--success) 30%, transparent); color: inherit; border-radius: 3px; }
+
 /* 세그먼트 탭 */
 .segmented {
   display: inline-flex;

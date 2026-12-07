@@ -1,0 +1,13 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import TextDiff from '@/features/text/TextDiff';
+import { getTool } from '@/tools/registry';
+---
+
+<ToolLayout tool={getTool('text', 'diff')}>
+  <TextDiff client:load />
+  <Fragment slot="help">
+    <p>줄 단위는 좌우로 나란히 보여 주고, 바뀐 줄 안에서는 어느 단어가 바뀌었는지 한 번 더 강조해요. 설정 파일이나 SQL처럼 줄이 중요한 글에 좋아요. 문장을 다듬은 글은 단어·글자 단위가 보기 편해요.</p>
+    <p>'공백 차이 무시'는 연속 공백과 줄 앞뒤 공백 차이를 같은 것으로 봐요. 입력한 글은 서버로 보내지 않아요.</p>
+  </Fragment>
+</ToolLayout>
