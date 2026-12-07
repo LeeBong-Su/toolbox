@@ -11,14 +11,16 @@
 | 분류 | 도구 | 경로 |
 |---|---|---|
 | 날짜·시간 | Epoch 변환기 (초·밀리·마이크로·나노초 자동 인식, 타임존, 일/월/년 경계) | `/date/epoch/` |
-| | 날짜 계산기 (기간, 더하기·빼기, D-day) | `/date/calculator/` |
+| | 날짜 계산기 (기간, 초~년 단위 더하기·빼기, D-day) | `/date/calculator/` |
 | | 만 나이 계산기 | `/date/age/` |
 | | 영업일 계산기 (한국 공휴일·대체공휴일 반영) | `/date/workdays/` |
 | PDF | PDF 합치기 | `/pdf/merge/` |
 | | PDF 나누기 (추출, 범위별, 낱장) | `/pdf/split/` |
-| | 이미지 → PDF | `/pdf/image-to-pdf/` |
+| | 이미지 → PDF (TIFF 포함) | `/pdf/image-to-pdf/` |
+| | TIFF → PDF (여러 쪽·팩스, 해상도 유지, 무손실) | `/pdf/tiff-to-pdf/` |
 | | PDF → 이미지 | `/pdf/to-image/` |
 | 이미지 | 이미지 변환·압축 (리사이즈, WebP/JPG/PNG) | `/image/convert/` |
+| | TIFF → PNG·JPG·WebP | `/image/tiff-to-image/` |
 | 텍스트 | 글자 수 세기 (공백 포함·제외, 바이트) | `/text/count/` |
 | 개발자 | JSON 포매터, Base64 인코딩 | `/dev/json/`, `/dev/base64/` |
 | 생활 계산기 | 평 ↔ ㎡ 변환 | `/calc/area/` |
@@ -31,7 +33,8 @@
 - React 19: 도구 UI만 island로 hydrate
 - [pdf-lib](https://pdf-lib.js.org): PDF 합치기·나누기·이미지 → PDF
 - [pdf.js](https://mozilla.github.io/pdf.js/) (pdfjs-dist): PDF → 이미지 렌더링
-- [fflate](https://github.com/101arrowz/fflate): 여러 파일을 zip으로 묶기
+- [fflate](https://github.com/101arrowz/fflate): 여러 파일을 zip으로 묶기, PDF 이미지 Flate 압축
+- [utif2](https://github.com/photopea/UTIF.js) (UTIF.js): TIFF 디코딩 (CCITT G3/G4, LZW, PackBits, Deflate, JPEG)
 - [@hyunbinseo/holidays-kr](https://github.com/hyunbinseo/holidays-kr): 한국 공휴일 데이터
 - Vitest: `src/lib`의 순수 로직 테스트
 
@@ -72,7 +75,7 @@ toolbox/
 │   │   ├── [category]/       # 분류 페이지 (/date/, /pdf/ ...)
 │   │   └── <분류>/<slug>.astro  # 도구 페이지 (얇은 껍데기)
 │   └── styles/global.css     # CSS 변수 기반 라이트/다크 테마
-├── tests/                    # Vitest (src/lib 대상)
+├── tests/                    # Vitest (src/lib 대상), fixtures/에 압축 방식별 작은 TIFF
 ├── scripts/                  # pdf.js 리소스 복사, GitHub Pages 배포
 ├── server/                   # (예정) 서버가 필요한 변환 기능
 └── docs/ROADMAP.md           # 추가할 도구 목록과 서버 계획
@@ -106,6 +109,7 @@ import { getTool } from '@/tools/registry';
 - **현재 시각처럼 서버 렌더와 브라우저 값이 다른 상태는 `useEffect`에서 채워요.** Astro가 HTML을 미리 만들기 때문에 그렇지 않으면 hydration 불일치가 나요.
 - **무거운 라이브러리는 이벤트 핸들러 안에서 `await import()`로 불러와요.** `pdfjs-dist`는 서버 렌더 중에 import하면 깨져요.
 - **pdf.js 렌더링은 `intent: 'print'`를 써요.** 기본값(display)은 requestAnimationFrame으로 나눠 그리기 때문에, 사용자가 다른 탭으로 가면 변환이 멈춰요.
+- **픽셀을 PDF에 넣을 때 PNG를 거치지 않아요.** TIFF처럼 이미 RGBA로 가진 픽셀은 `createImagePdf().addRaw()`로 바로 넣어요(흑백 1비트, 회색조 8비트). PNG로 인코딩해서 `embedPng`에 넘기면 pdf-lib가 다시 풀면서 A4 한 쪽에 0.5초 넘게 걸려요.
 
 ## 배포
 

@@ -1,10 +1,40 @@
 // 날짜 계산기: 기간 계산 / 날짜 더하기·빼기 / D-day
 import { useEffect, useMemo, useState } from 'react';
 import Segmented from '@/components/ui/Segmented';
-import { addDays, addMonths, addYears, dDayLabel, daysBetween, diffYMD, formatYMD, parseYMD, today, weekdayKo, type YMD } from '@/lib/date';
+import {
+  ADD_UNIT_LABEL,
+  addDateTime,
+  dDayLabel,
+  daysBetween,
+  diffYMD,
+  formatHMS,
+  formatYMD,
+  parseHMS,
+  parseYMD,
+  today,
+  weekdayKo,
+  type AddUnit,
+  type YMD,
+} from '@/lib/date';
 
 type Mode = 'diff' | 'add' | 'dday';
-type Unit = 'day' | 'week' | 'month' | 'year';
+
+/** 지금 시각 'HH:MM:SS' (브라우저 기준) */
+const nowHMS = () => {
+  const t = new Date();
+  return formatHMS({ hh: t.getHours(), mi: t.getMinutes(), ss: t.getSeconds() });
+};
+
+/** 빠른 입력 버튼: [숫자, 단위] */
+const QUICK: [number, AddUnit][] = [
+  [30, 'minute'],
+  [1, 'hour'],
+  [24, 'hour'],
+  [100, 'day'],
+  [200, 'day'],
+  [365, 'day'],
+  [1000, 'day'],
+];
 
 const fmt = (v: YMD) => `${formatYMD(v)} (${weekdayKo(v)})`;
 const num = (n: number) => n.toLocaleString('ko-KR');
@@ -20,8 +50,9 @@ export default function DateCalculator() {
 
   // 더하기·빼기
   const [base, setBase] = useState('');
+  const [baseTime, setBaseTime] = useState('00:00:00');
   const [amount, setAmount] = useState('100');
-  const [unit, setUnit] = useState<Unit>('day');
+  const [unit, setUnit] = useState<AddUnit>('day');
   const [sign, setSign] = useState<1 | -1>(1);
   const [countBaseAsDay1, setCountBaseAsDay1] = useState(false);
 
@@ -33,6 +64,7 @@ export default function DateCalculator() {
     setTodayStr(t);
     setStart(t);
     setBase(t);
+    setBaseTime(nowHMS());
     const y = today().y;
     setEnd(`${y}-12-31`);
     setTarget(`${y}-12-25`);
@@ -47,17 +79,16 @@ export default function DateCalculator() {
   }, [start, end, includeStart]);
 
   const added = useMemo(() => {
-    const b = parseYMD(base);
+    const d = parseYMD(base);
+    const t = parseHMS(baseTime || '00:00:00');
     const n = Number(amount);
-    if (!b || !Number.isInteger(n)) return null;
-    const k = n * sign;
-    switch (unit) {
-      case 'day': return addDays(b, countBaseAsDay1 ? k - sign : k);
-      case 'week': return addDays(b, k * 7);
-      case 'month': return addMonths(b, k);
-      case 'year': return addYears(b, k);
-    }
-  }, [base, amount, unit, sign, countBaseAsDay1]);
+    if (!d || !t || !Number.isInteger(n)) return null;
+    let k = n * sign;
+    if (unit === 'day' && countBaseAsDay1) k -= sign; // 기준일을 1일째로 세면 하루 덜 더한다
+    const r = addDateTime({ ...d, ...t }, k, unit);
+    // JS Date 범위(약 ±27만 년)를 넘으면 NaN이 된다
+    return Number.isFinite(r.y) && r.y >= 1 && r.y <= 275_000 ? r : null;
+  }, [base, baseTime, amount, unit, sign, countBaseAsDay1]);
 
   const dday = useMemo(() => {
     const t = parseYMD(target), now = parseYMD(todayStr);
@@ -104,23 +135,38 @@ export default function DateCalculator() {
         <section className="card stack">
           <div className="row">
             <label className="field grow">기준일<input className="input" type="date" value={base} onChange={(e) => setBase(e.target.value)} /></label>
-            <label className="field" style={{ width: 120 }}>숫자<input className="input" type="number" value={amount} onChange={(e) => setAmount(e.target.value)} /></label>
+            <label className="field grow">기준 시각<input className="input" type="time" step={1} value={baseTime} onChange={(e) => setBaseTime(e.target.value)} /></label>
+            <button type="button" className="btn" style={{ marginBottom: 1 }} onClick={() => { setBase(formatYMD(today())); setBaseTime(nowHMS()); }}>지금</button>
+          </div>
+          <div className="row">
+            <label className="field" style={{ width: 140 }}>숫자<input className="input" type="number" value={amount} onChange={(e) => setAmount(e.target.value)} /></label>
             <label className="field">단위
-              <select className="select" value={unit} onChange={(e) => setUnit(e.target.value as Unit)}>
-                <option value="day">일</option><option value="week">주</option><option value="month">개월</option><option value="year">년</option>
+              <select className="select" value={unit} onChange={(e) => setUnit(e.target.value as AddUnit)}>
+                {(Object.keys(ADD_UNIT_LABEL) as AddUnit[]).map((u) => (
+                  <option key={u} value={u}>{ADD_UNIT_LABEL[u]}</option>
+                ))}
               </select>
             </label>
-            <Segmented<'1' | '-1'> value={String(sign) as '1' | '-1'} onChange={(v) => setSign(Number(v) as 1 | -1)} options={[{ value: '1', label: '후' }, { value: '-1', label: '전' }]} />
+            <Segmented<'1' | '-1'> value={String(sign) as '1' | '-1'} onChange={(v) => setSign(Number(v) as 1 | -1)} options={[{ value: '1', label: '후 (+)' }, { value: '-1', label: '전 (−)' }]} />
           </div>
           {unit === 'day' && (
             <label className="check"><input type="checkbox" checked={countBaseAsDay1} onChange={(e) => setCountBaseAsDay1(e.target.checked)} /> 기준일을 1일째로 세기 (100일 기념일 계산 방식)</label>
           )}
           <div className="row">
-            {[100, 200, 365, 1000].map((n) => (
-              <button key={n} type="button" className="btn btn-sm" onClick={() => { setAmount(String(n)); setUnit('day'); setSign(1); }}>+{n}일</button>
+            {QUICK.map(([n, u]) => (
+              <button key={`${n}${u}`} type="button" className="btn btn-sm" onClick={() => { setAmount(String(n)); setUnit(u); setSign(1); }}>+{n}{ADD_UNIT_LABEL[u]}</button>
             ))}
           </div>
-          {added && <div className="big-result">{fmt(added)}</div>}
+          {added ? (
+            <div className="big-result">
+              {fmt(added)} {formatHMS(added)}
+            </div>
+          ) : (
+            amount.trim() && <div className="alert error">정수를 입력해 주세요 (계산 가능한 범위를 넘었을 수도 있어요)</div>
+          )}
+          <p className="muted small" style={{ margin: 0 }}>
+            초·분·시간은 자정을 넘기면 날짜도 바뀌어요. 일·주·개월·년은 시각은 그대로 두고 날짜만 옮기고, 개월·년은 말일을 맞춰요 (1/31 + 1개월 = 2/28).
+          </p>
         </section>
       )}
 

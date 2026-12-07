@@ -101,3 +101,61 @@ export function nextBirthday(birth: YMD, on: YMD): YMD {
 
 /** 띠 (양력 연도 기준. 엄밀히는 음력 설/입춘 기준이라 1~2월생은 다를 수 있음) */
 export const zodiacOf = (year: number) => ZODIAC_KO[(((year - 4) % 12) + 12) % 12];
+
+// ── 날짜 + 시각 ───────────────────────────────────
+// 벽시계 시각(서머타임 없음) 기준으로 계산한다. 한국 시간처럼 오프셋이 고정된 지역 기준.
+
+export interface HMS {
+  hh: number;
+  mi: number;
+  ss: number;
+}
+
+export type DateTime = YMD & HMS;
+
+export type AddUnit = 'second' | 'minute' | 'hour' | 'day' | 'week' | 'month' | 'year';
+
+export const ADD_UNIT_LABEL: Record<AddUnit, string> = {
+  second: '초',
+  minute: '분',
+  hour: '시간',
+  day: '일',
+  week: '주',
+  month: '개월',
+  year: '년',
+};
+
+/** 'HH:MM' 또는 'HH:MM:SS' → HMS. 잘못된 값이면 null */
+export function parseHMS(s: string): HMS | null {
+  const m = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(s.trim());
+  if (!m) return null;
+  const hh = Number(m[1]), mi = Number(m[2]), ss = m[3] ? Number(m[3]) : 0;
+  if (hh > 23 || mi > 59 || ss > 59) return null;
+  return { hh, mi, ss };
+}
+
+export const formatHMS = (t: HMS) => `${pad2(t.hh)}:${pad2(t.mi)}:${pad2(t.ss)}`;
+
+const dtToUTC = (v: DateTime) => Date.UTC(v.y, v.m - 1, v.d, v.hh, v.mi, v.ss);
+function dtFromUTC(ms: number): DateTime {
+  const t = new Date(ms);
+  return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate(), hh: t.getUTCHours(), mi: t.getUTCMinutes(), ss: t.getUTCSeconds() };
+}
+
+/**
+ * 날짜·시각에 n 단위를 더한다 (음수면 뺀다).
+ * 초·분·시간은 그만큼 시간을 흘려 보내고(자정을 넘으면 날짜도 바뀜),
+ * 일·주는 시각을 그대로 두고 날짜만, 개월·년은 말일 보정(1/31 + 1개월 = 2/28)을 한다.
+ */
+export function addDateTime(v: DateTime, n: number, unit: AddUnit): DateTime {
+  const time = { hh: v.hh, mi: v.mi, ss: v.ss };
+  switch (unit) {
+    case 'second': return dtFromUTC(dtToUTC(v) + n * 1000);
+    case 'minute': return dtFromUTC(dtToUTC(v) + n * 60_000);
+    case 'hour': return dtFromUTC(dtToUTC(v) + n * 3_600_000);
+    case 'day': return { ...addDays(v, n), ...time };
+    case 'week': return { ...addDays(v, n * 7), ...time };
+    case 'month': return { ...addMonths(v, n), ...time };
+    case 'year': return { ...addYears(v, n), ...time };
+  }
+}

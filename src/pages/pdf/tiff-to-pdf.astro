@@ -1,0 +1,12 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import TiffConvert from '@/features/image/TiffConvert';
+import { getTool } from '@/tools/registry';
+---
+
+<ToolLayout tool={getTool('pdf', 'tiff-to-pdf')}>
+  <TiffConvert client:load target="pdf" />
+  <Fragment slot="help">
+    <p>지원하는 압축 방식: 무압축, CCITT G3/G4(팩스), LZW, PackBits, Deflate, JPEG. 여러 쪽 TIFF는 쪽마다 변환해요.</p><p>팩스 표준 해상도(204×98dpi)처럼 가로·세로 해상도가 다른 파일은 그대로 그리면 납작해 보여서 비율을 바로잡아요. 4GB 이상용 BigTIFF는 아직 지원하지 않아요.</p>
+  </Fragment>
+</ToolLayout>

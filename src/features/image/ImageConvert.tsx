@@ -3,7 +3,9 @@ import { useEffect, useRef, useState } from 'react';
 import Dropzone from '@/components/ui/Dropzone';
 import Segmented from '@/components/ui/Segmented';
 import { downloadBlob, formatBytes, stripExt, zipFiles } from '@/lib/download';
+import { isTiffFile } from '@/lib/fileTypes';
 import { EXT, type OutFormat } from '@/lib/image';
+import { withBase } from '@/lib/base';
 
 interface Item {
   id: string;
@@ -20,6 +22,7 @@ export default function ImageConvert() {
   const [maxW, setMaxW] = useState('1920');
   const [maxH, setMaxH] = useState('');
   const [busy, setBusy] = useState(false);
+  const [tiffSkipped, setTiffSkipped] = useState(0);
   const itemsRef = useRef(items);
   itemsRef.current = items;
 
@@ -32,7 +35,13 @@ export default function ImageConvert() {
     [],
   );
 
-  const add = (files: File[]) => setItems((p) => [...p, ...files.map((file) => ({ id: crypto.randomUUID(), file, url: URL.createObjectURL(file) }))]);
+  const add = (files: File[]) => {
+    // TIFF는 브라우저가 직접 못 그려서 전용 도구(여러 쪽·팩스 지원)로 안내한다
+    const tiffs = files.filter(isTiffFile);
+    setTiffSkipped(tiffs.length);
+    const rest = files.filter((f) => !isTiffFile(f));
+    setItems((p) => [...p, ...rest.map((file) => ({ id: crypto.randomUUID(), file, url: URL.createObjectURL(file) }))]);
+  };
 
   const clear = () => {
     items.forEach((it) => {
@@ -75,6 +84,11 @@ export default function ImageConvert() {
   return (
     <div className="stack">
       <Dropzone accept="image/*" multiple onFiles={add} title="이미지들을 끌어다 놓거나 클릭해서 선택" hint="JPG, PNG, WebP, GIF, BMP, AVIF" />
+      {tiffSkipped > 0 && (
+        <div className="alert info">
+          TIFF {tiffSkipped}개는 빼 뒀어요. TIFF는 <a href={withBase('/image/tiff-to-image/')}>TIFF → PNG·JPG</a> 도구에서 여러 쪽까지 변환할 수 있어요.
+        </div>
+      )}
 
       <section className="card stack">
         <div className="row" style={{ gap: 16, alignItems: 'center' }}>

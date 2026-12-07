@@ -33,8 +33,8 @@ export interface Tool {
 
 export const categories: Category[] = [
   { id: 'date', name: '날짜·시간', icon: '📅', description: 'Epoch 변환, 날짜 차이, 만 나이, 영업일 계산' },
-  { id: 'pdf', name: 'PDF', icon: '📄', description: '합치기, 나누기, 이미지 ↔ PDF 변환' },
-  { id: 'image', name: '이미지', icon: '🖼️', description: '크기 조절, 압축, 포맷 변환' },
+  { id: 'pdf', name: 'PDF', icon: '📄', description: '합치기, 나누기, 이미지·TIFF ↔ PDF 변환' },
+  { id: 'image', name: '이미지', icon: '🖼️', description: '크기 조절, 압축, 포맷 변환, TIFF 변환' },
   { id: 'text', name: '텍스트', icon: '📝', description: '글자 수 세기, 텍스트 정리' },
   { id: 'dev', name: '개발자', icon: '🛠️', description: 'JSON, Base64 등 개발 도구' },
   { id: 'calc', name: '생활 계산기', icon: '🧮', description: '단위 변환, 금융·생활 계산' },
@@ -43,7 +43,7 @@ export const categories: Category[] = [
 export const tools: Tool[] = [
   // ── 날짜·시간 ──────────────────────────────
   { slug: 'epoch', category: 'date', name: 'Epoch 변환기', description: 'Unix 타임스탬프 ↔ 날짜 변환 (초·밀리·마이크로·나노초 자동 인식)', keywords: ['epoch', 'unix', 'timestamp', '타임스탬프', '유닉스'], status: 'ready' },
-  { slug: 'calculator', category: 'date', name: '날짜 계산기', description: '두 날짜 사이 기간, 날짜 더하기·빼기, D-day', keywords: ['date', 'diff', 'dday', '디데이', '기간', '며칠'], status: 'ready' },
+  { slug: 'calculator', category: 'date', name: '날짜 계산기', description: '두 날짜 사이 기간, 날짜·시각 더하기·빼기(초~년), D-day', keywords: ['date', 'diff', 'dday', '디데이', '기간', '며칠', '시간 더하기', '분 후', '시간 후'], status: 'ready' },
   { slug: 'age', category: 'date', name: '만 나이 계산기', description: '만 나이, 연 나이, 다음 생일, 띠', keywords: ['age', '나이', '생일', '띠'], status: 'ready' },
   { slug: 'workdays', category: 'date', name: '영업일 계산기', description: '한국 공휴일·대체공휴일을 빼고 영업일 계산', keywords: ['business day', 'workday', '근무일', '공휴일', '평일'], status: 'ready' },
   { slug: 'lunar', category: 'date', name: '음력 ↔ 양력 변환', description: '음력 생일, 제사일 확인', keywords: ['lunar', '음력', '양력'], status: 'planned' },
@@ -53,7 +53,8 @@ export const tools: Tool[] = [
   // ── PDF ────────────────────────────────────
   { slug: 'merge', category: 'pdf', name: 'PDF 합치기', description: '여러 PDF를 순서대로 하나로 합치기', keywords: ['merge', 'pdf', '병합', '합치기'], status: 'ready', fileBased: true },
   { slug: 'split', category: 'pdf', name: 'PDF 나누기', description: '페이지 추출, 범위별·낱장 분할', keywords: ['split', 'extract', '분할', '추출'], status: 'ready', fileBased: true },
-  { slug: 'image-to-pdf', category: 'pdf', name: '이미지 → PDF', description: 'JPG·PNG·WebP 이미지를 PDF 한 파일로', keywords: ['jpg to pdf', 'png to pdf', '사진', '이미지'], status: 'ready', fileBased: true },
+  { slug: 'image-to-pdf', category: 'pdf', name: '이미지 → PDF', description: 'JPG·PNG·WebP·TIFF 이미지를 PDF 한 파일로', keywords: ['jpg to pdf', 'png to pdf', '사진', '이미지'], status: 'ready', fileBased: true },
+  { slug: 'tiff-to-pdf', category: 'pdf', name: 'TIFF → PDF', description: '여러 쪽 TIFF·스캔·팩스 파일을 PDF로 (해상도 유지)', keywords: ['tiff', 'tif', 'tiff to pdf', '팩스', 'fax', '스캔', '멀티페이지'], status: 'ready', fileBased: true },
   { slug: 'to-image', category: 'pdf', name: 'PDF → 이미지', description: 'PDF 페이지를 PNG·JPG로 저장', keywords: ['pdf to jpg', 'pdf to png', '변환'], status: 'ready', fileBased: true },
   { slug: 'compress', category: 'pdf', name: 'PDF 압축', description: 'PDF 용량 줄이기 (Ghostscript)', keywords: ['compress', '용량', '압축'], status: 'planned', fileBased: true, needsServer: true },
   { slug: 'office-to-pdf', category: 'pdf', name: 'Office → PDF', description: 'Word·Excel·PPT 문서를 PDF로', keywords: ['word', 'excel', 'ppt', 'docx', 'xlsx'], status: 'planned', fileBased: true, needsServer: true },
@@ -62,6 +63,7 @@ export const tools: Tool[] = [
 
   // ── 이미지 ─────────────────────────────────
   { slug: 'convert', category: 'image', name: '이미지 변환·압축', description: '크기 조절, 화질 압축, JPG·PNG·WebP 변환', keywords: ['resize', 'compress', 'webp', '리사이즈', '용량'], status: 'ready', fileBased: true },
+  { slug: 'tiff-to-image', category: 'image', name: 'TIFF → PNG·JPG', description: 'TIFF 각 쪽을 PNG·JPG·WebP 이미지로', keywords: ['tiff', 'tif', 'tiff to png', 'tiff to jpg', '팩스', '스캔'], status: 'ready', fileBased: true },
   { slug: 'heic', category: 'image', name: 'HEIC → JPG', description: '아이폰 사진(HEIC)을 JPG로', keywords: ['heic', 'iphone', '아이폰'], status: 'planned', fileBased: true },
   { slug: 'qr', category: 'image', name: 'QR코드 만들기', description: 'URL·텍스트를 QR코드로', keywords: ['qr', 'qrcode', '큐알'], status: 'planned' },
 
