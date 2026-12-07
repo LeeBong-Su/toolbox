@@ -59,7 +59,7 @@ export const tools: Tool[] = [
   { slug: 'compress', category: 'pdf', name: 'PDF 압축', description: 'PDF 용량 줄이기 (Ghostscript)', keywords: ['compress', '용량', '압축'], status: 'planned', fileBased: true, needsServer: true },
   { slug: 'office-to-pdf', category: 'pdf', name: 'Office → PDF', description: 'Word·Excel·PPT 문서를 PDF로', keywords: ['word', 'excel', 'ppt', 'docx', 'xlsx'], status: 'planned', fileBased: true, needsServer: true },
   { slug: 'ocr', category: 'pdf', name: 'OCR 텍스트 추출', description: '스캔 PDF·이미지에서 한글 텍스트 추출', keywords: ['ocr', '문자 인식', '스캔'], status: 'planned', fileBased: true },
-  { slug: 'watermark', category: 'pdf', name: '워터마크·페이지 번호', description: 'PDF에 워터마크, 페이지 번호 넣기', keywords: ['watermark', 'page number', '쪽번호'], status: 'planned', fileBased: true },
+  { slug: 'watermark', category: 'pdf', name: '워터마크·페이지 번호', description: 'PDF에 대외비·로고 워터마크, 쪽 번호 넣기 (한글 지원)', keywords: ['watermark', 'page number', '쪽번호', '워터마크', '대외비', '페이지 번호', '로고', '도장'], status: 'ready', fileBased: true },
 
   // ── 이미지 ─────────────────────────────────
   { slug: 'convert', category: 'image', name: '이미지 변환·압축', description: '크기 조절, 화질 압축, JPG·PNG·WebP 변환', keywords: ['resize', 'compress', 'webp', '리사이즈', '용량'], status: 'ready', fileBased: true },

@@ -7,11 +7,15 @@ pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
 
 export type PdfDoc = Awaited<ReturnType<typeof openPdf>>;
 
-export async function openPdf(bytes: Uint8Array) {
+/** 미리보기처럼 여러 번 열 때 쓰는 공용 워커 (문서마다 워커를 새로 띄우면 1초 가까이 걸린다) */
+export const createPdfWorker = () => new pdfjs.PDFWorker();
+
+export async function openPdf(bytes: Uint8Array, opt: { worker?: InstanceType<typeof pdfjs.PDFWorker> } = {}) {
   // cMap 등은 scripts/copy-pdfjs-assets.mjs가 public/pdfjs/로 복사해 둔다
   const base = withBase('/pdfjs/');
   return pdfjs.getDocument({
     data: bytes,
+    worker: opt.worker,
     cMapUrl: `${base}cmaps/`,
     cMapPacked: true,
     standardFontDataUrl: `${base}standard_fonts/`,

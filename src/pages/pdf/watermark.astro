@@ -1,0 +1,14 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import PdfWatermark from '@/features/pdf/PdfWatermark';
+import { getTool } from '@/tools/registry';
+---
+
+<ToolLayout tool={getTool('pdf', 'watermark')}>
+  <PdfWatermark client:load />
+  <Fragment slot="help">
+    <p>'대외비'·'사본' 같은 글자나 회사 로고를 모든 쪽(또는 고른 쪽)에 넣고, 쪽 번호를 매겨요. 가로로 돌아간 쪽이나 여백이 잘린 쪽도 화면에 보이는 방향 그대로 맞춰 넣어요.</p>
+    <p>한글을 쓰면 한글 글꼴(약 1MB)을 처음 한 번 내려받고, PDF에는 실제로 쓴 글자만 들어가요. 넣은 글자는 이미지가 아니라 글자라서 검색·복사가 돼요. 원본 내용은 건드리지 않고 위에 덧그리기만 해요.</p>
+    <p>글꼴은 Pretendard(SIL OFL 1.1)를 한글·라틴 글자만 남겨 줄인 것이에요. 암호가 걸린 PDF는 암호를 푼 뒤에 넣어 주세요.</p>
+  </Fragment>
+</ToolLayout>

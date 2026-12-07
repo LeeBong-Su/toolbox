@@ -22,6 +22,7 @@
 | | 이미지 → PDF (TIFF 포함) | `/pdf/image-to-pdf/` |
 | | TIFF → PDF (여러 쪽·팩스, 해상도 유지, 무손실) | `/pdf/tiff-to-pdf/` |
 | | PDF → 이미지 | `/pdf/to-image/` |
+| | 워터마크·페이지 번호 (글자·로고, 한글, 회전된 쪽 대응) | `/pdf/watermark/` |
 | 이미지 | 이미지 변환·압축 (리사이즈, WebP/JPG/PNG) | `/image/convert/` |
 | | TIFF → PNG·JPG·WebP | `/image/tiff-to-image/` |
 | | HEIC → JPG·PNG·WebP (아이폰 사진, 여러 장) | `/image/heic/` |
@@ -55,6 +56,8 @@
 - [spark-md5](https://github.com/satazor/js-spark-md5): MD5 (SHA 계열은 Web Crypto)
 - [qrcode](https://github.com/soldair/node-qrcode), [jsQR](https://github.com/cozmo/jsQR): QR코드 만들기·읽기
 - [heic-to](https://github.com/hoppergee/heic-to) (libheif, LGPL-3.0): HEIC 디코딩. 수정 없이 별도 청크(워커)로만 불러온다
+- [@pdf-lib/fontkit](https://github.com/Hopding/fontkit): PDF에 한글 글꼴 넣기 (쓴 글자만 서브셋)
+- 글꼴 `public/fonts/ToolboxKR-SemiBold.woff`: [Pretendard](https://github.com/orioncactus/pretendard) 1.3.9 SemiBold(TTF)를 한글 11,172자·라틴·기호만 남겨 줄인 것. SIL OFL 1.1의 예약 글꼴 이름 조건에 따라 이름을 바꿨다 (`public/fonts/OFL.txt`)
 - Vitest: `src/lib`의 순수 로직 테스트
 
 PDF 라이브러리는 버튼을 누를 때 동적 import로 불러와요. 그래서 PDF 도구 페이지도 처음 열 때는 가볍습니다.
