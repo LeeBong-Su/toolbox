@@ -1,0 +1,12 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import EpochConverter from '@/features/date/EpochConverter';
+import { getTool } from '@/tools/registry';
+---
+
+<ToolLayout tool={getTool('date', 'epoch')}>
+  <EpochConverter client:load />
+  <Fragment slot="help">
+    <p><strong>Unix epoch</strong>는 1970-01-01 00:00:00 UTC부터 흐른 초 수예요. 자릿수로 단위를 자동 인식해요: 10자리 초, 13자리 밀리초, 16자리 마이크로초, 19자리 나노초.</p><p>32비트 정수로 저장하는 시스템은 2038-01-19 03:14:07 UTC(2147483647)에 넘쳐요 (2038년 문제). 변환은 브라우저의 Intl API로 하기 때문에 서머타임 규칙도 반영돼요.</p>
+  </Fragment>
+</ToolLayout>

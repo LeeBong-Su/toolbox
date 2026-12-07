@@ -1,0 +1,26 @@
+---
+import { toolPath, type Tool } from '@/tools/registry';
+
+interface Props {
+  tool: Tool;
+}
+const { tool } = Astro.props;
+---
+
+{
+  tool.status === 'ready' ? (
+    <a class="tool-card" href={toolPath(tool)}>
+      <span class="name">{tool.name}</span>
+      <span class="desc">{tool.description}</span>
+    </a>
+  ) : (
+    <div class="tool-card planned" aria-disabled="true">
+      <span class="name">{tool.name}</span>
+      <span class="desc">{tool.description}</span>
+      <span class="badges">
+        <span class="badge">준비 중</span>
+        {tool.needsServer && <span class="badge server">서버 필요</span>}
+      </span>
+    </div>
+  )
+}

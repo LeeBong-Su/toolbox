@@ -1,0 +1,9 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import PdfToImage from '@/features/pdf/PdfToImage';
+import { getTool } from '@/tools/registry';
+---
+
+<ToolLayout tool={getTool('pdf', 'to-image')}>
+  <PdfToImage client:load />
+</ToolLayout>

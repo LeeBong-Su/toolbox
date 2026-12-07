@@ -1,0 +1,49 @@
+---
+import CommandPalette from './CommandPalette';
+import { site } from '@/config/site';
+import { categories, categoryPath, getCategory, readyTools, toolKey, toolPath, withBase, type CategoryId } from '@/tools/registry';
+
+interface Props {
+  activeCategory?: CategoryId;
+}
+const { activeCategory } = Astro.props;
+
+// 검색 팔레트에 넘길 데이터 (직렬화 가능한 값만)
+const searchItems = readyTools.map((t) => ({
+  key: toolKey(t),
+  name: t.name,
+  description: t.description,
+  keywords: t.keywords,
+  category: getCategory(t.category).name,
+  href: toolPath(t),
+}));
+---
+
+<header class="site-header">
+  <div class="container">
+    <a class="logo" href={withBase('/')}>
+      <img src={withBase('/favicon.svg')} alt="" width="26" height="26" />
+      {site.name}
+    </a>
+    <nav class="site-nav" aria-label="분류">
+      {categories.map((c) => (
+        <a href={categoryPath(c.id)} aria-current={c.id === activeCategory ? 'page' : undefined}>{c.name}</a>
+      ))}
+    </nav>
+    <div class="header-actions">
+      <CommandPalette client:idle items={searchItems} />
+      <button class="btn btn-icon btn-ghost" id="theme-toggle" type="button" aria-label="다크 모드 전환" title="다크 모드 전환">🌓</button>
+    </div>
+  </div>
+</header>
+
+<script>
+  // 테마 전환. 선택값은 localStorage에 저장 (BaseLayout의 inline 스크립트가 다음 방문 때 읽음)
+  document.getElementById('theme-toggle')?.addEventListener('click', () => {
+    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    try {
+      localStorage.setItem('toolbox.theme', next);
+    } catch {}
+  });
+</script>

@@ -1,0 +1,37 @@
+---
+// 카테고리별 도구 목록 (/date/, /pdf/ ...). registry의 categories로 페이지를 만든다
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ToolCard from '@/components/ToolCard.astro';
+import { categories, getCategory, tools, withBase, type CategoryId } from '@/tools/registry';
+
+export function getStaticPaths() {
+  return categories.map((c) => ({ params: { category: c.id } }));
+}
+
+const cat = getCategory(Astro.params.category as CategoryId);
+const ready = tools.filter((t) => t.category === cat.id && t.status === 'ready');
+const planned = tools.filter((t) => t.category === cat.id && t.status === 'planned');
+---
+
+<BaseLayout title={cat.name} description={cat.description} activeCategory={cat.id}>
+  <nav class="breadcrumb"><a href={withBase('/')}>홈</a> › {cat.name}</nav>
+  <section class="hero" style="padding-top:0">
+    <h1>{cat.icon} {cat.name}</h1>
+    <p>{cat.description}</p>
+  </section>
+  <div class="tool-grid" style="margin-top:20px">
+    {ready.map((t) => <ToolCard tool={t} />)}
+  </div>
+  {
+    planned.length > 0 && (
+      <>
+        <h2 class="section-title">준비 중</h2>
+        <div class="tool-grid">
+          {planned.map((t) => (
+            <ToolCard tool={t} />
+          ))}
+        </div>
+      </>
+    )
+  }
+</BaseLayout>

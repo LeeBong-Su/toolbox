@@ -1,0 +1,12 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import ImageConvert from '@/features/image/ImageConvert';
+import { getTool } from '@/tools/registry';
+---
+
+<ToolLayout tool={getTool('image', 'convert')}>
+  <ImageConvert client:load />
+  <Fragment slot="help">
+    <p>WebP는 같은 화질에서 JPG보다 용량이 작은 편이에요. 웹에 올릴 사진은 WebP 화질 75~85, 최대 너비 1920px 정도면 충분해요. 사진의 GPS 같은 EXIF 정보는 변환하면서 지워져요.</p>
+  </Fragment>
+</ToolLayout>

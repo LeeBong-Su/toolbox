@@ -1,0 +1,20 @@
+# 의존성 / 빌드 결과물
+node_modules/
+dist/
+.astro/
+
+# scripts/copy-pdfjs-assets.mjs가 node_modules에서 복사해 오는 파일 (커밋 불필요)
+public/pdfjs/
+
+# 환경 파일
+.env
+.env.*
+!.env.example
+
+# OS / 에디터
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.log

@@ -1,0 +1,52 @@
+---
+// 모든 페이지의 공통 뼈대: <head>, 헤더, 본문, 푸터
+import '@/styles/global.css';
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+import { site } from '@/config/site';
+import { withBase, type CategoryId } from '@/tools/registry';
+
+interface Props {
+  title?: string;
+  description?: string;
+  activeCategory?: CategoryId;
+}
+
+const { title, description = site.description, activeCategory } = Astro.props;
+const fullTitle = title ? `${title} | ${site.name}` : `${site.name} - ${site.tagline}`;
+// SITE_URL을 넣고 빌드하면 canonical이 생긴다
+const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+---
+
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta name="theme-color" content="#4f46e5" />
+    <script is:inline>
+      // 화면이 그려지기 전에 테마를 정해서 깜빡임을 막는다
+      (function () {
+        try {
+          var t = localStorage.getItem('toolbox.theme');
+          if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          document.documentElement.dataset.theme = t;
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <Header activeCategory={activeCategory} />
+    <main class="container">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

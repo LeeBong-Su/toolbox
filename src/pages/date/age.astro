@@ -1,0 +1,12 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import AgeCalculator from '@/features/date/AgeCalculator';
+import { getTool } from '@/tools/registry';
+---
+
+<ToolLayout tool={getTool('date', 'age')}>
+  <AgeCalculator client:load />
+  <Fragment slot="help">
+    <p>2023년 6월 28일부터 법과 행정에서 쓰는 나이는 <strong>만 나이</strong>로 통일됐어요. 병역·청소년보호법 등 일부 법은 지금도 연 나이(현재 연도 − 출생 연도)를 써요. 2월 29일생은 평년에 3월 1일부터 한 살 늘어나요. 띠는 양력 연도 기준이라 설 이전 1~2월생은 다를 수 있어요.</p>
+  </Fragment>
+</ToolLayout>

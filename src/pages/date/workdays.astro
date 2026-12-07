@@ -1,0 +1,12 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import WorkdayCalculator from '@/features/date/WorkdayCalculator';
+import { getTool } from '@/tools/registry';
+---
+
+<ToolLayout tool={getTool('date', 'workdays')}>
+  <WorkdayCalculator client:load />
+  <Fragment slot="help">
+    <p>공휴일 데이터는 우주항공청 월력요항을 정리한 <a href="https://github.com/hyunbinseo/holidays-kr" target="_blank" rel="noopener">holidays-kr</a>을 써요. 대체공휴일과 선거일이 포함돼 있어요. 나중에 지정되는 임시공휴일은 데이터가 갱신돼야 반영돼요.</p>
+  </Fragment>
+</ToolLayout>

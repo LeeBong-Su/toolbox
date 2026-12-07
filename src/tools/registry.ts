@@ -1,0 +1,109 @@
+// 도구 목록의 단일 소스.
+// 홈 화면, 카테고리 페이지, Ctrl+K 검색, 페이지 <title>이 전부 여기서 나온다.
+// 새 도구 추가 순서:
+//   1) 아래 tools 배열에 항목 추가 (status: 'ready')
+//   2) src/features/<카테고리>/에 React 컴포넌트 작성
+//   3) src/pages/<카테고리>/<slug>.astro 페이지 생성 (기존 페이지 복사)
+
+export type CategoryId = 'date' | 'pdf' | 'image' | 'text' | 'dev' | 'calc';
+
+export interface Category {
+  id: CategoryId;
+  name: string;
+  icon: string;
+  description: string;
+}
+
+export interface Tool {
+  slug: string;
+  category: CategoryId;
+  name: string;
+  description: string;
+  /** 검색용 추가 키워드 (영문 표기, 동의어 등) */
+  keywords: string[];
+  /** ready: 사용 가능 / planned: 로드맵 (카드만 '준비 중'으로 노출) */
+  status: 'ready' | 'planned';
+  /** 파일을 다루는 도구 → 페이지에 '브라우저에서만 처리' 안내 표시 */
+  fileBased?: boolean;
+  /** 브라우저만으로는 어렵고 서버(예: Gotenberg)가 필요한 도구 */
+  needsServer?: boolean;
+}
+
+export const categories: Category[] = [
+  { id: 'date', name: '날짜·시간', icon: '📅', description: 'Epoch 변환, 날짜 차이, 만 나이, 영업일 계산' },
+  { id: 'pdf', name: 'PDF', icon: '📄', description: '합치기, 나누기, 이미지 ↔ PDF 변환' },
+  { id: 'image', name: '이미지', icon: '🖼️', description: '크기 조절, 압축, 포맷 변환' },
+  { id: 'text', name: '텍스트', icon: '📝', description: '글자 수 세기, 텍스트 정리' },
+  { id: 'dev', name: '개발자', icon: '🛠️', description: 'JSON, Base64 등 개발 도구' },
+  { id: 'calc', name: '생활 계산기', icon: '🧮', description: '단위 변환, 금융·생활 계산' },
+];
+
+export const tools: Tool[] = [
+  // ── 날짜·시간 ──────────────────────────────
+  { slug: 'epoch', category: 'date', name: 'Epoch 변환기', description: 'Unix 타임스탬프 ↔ 날짜 변환 (초·밀리·마이크로·나노초 자동 인식)', keywords: ['epoch', 'unix', 'timestamp', '타임스탬프', '유닉스'], status: 'ready' },
+  { slug: 'calculator', category: 'date', name: '날짜 계산기', description: '두 날짜 사이 기간, 날짜 더하기·빼기, D-day', keywords: ['date', 'diff', 'dday', '디데이', '기간', '며칠'], status: 'ready' },
+  { slug: 'age', category: 'date', name: '만 나이 계산기', description: '만 나이, 연 나이, 다음 생일, 띠', keywords: ['age', '나이', '생일', '띠'], status: 'ready' },
+  { slug: 'workdays', category: 'date', name: '영업일 계산기', description: '한국 공휴일·대체공휴일을 빼고 영업일 계산', keywords: ['business day', 'workday', '근무일', '공휴일', '평일'], status: 'ready' },
+  { slug: 'lunar', category: 'date', name: '음력 ↔ 양력 변환', description: '음력 생일, 제사일 확인', keywords: ['lunar', '음력', '양력'], status: 'planned' },
+  { slug: 'timezone', category: 'date', name: '타임존 변환', description: '세계 시각 비교, 회의 시간 맞추기', keywords: ['timezone', 'utc', 'kst', '시차'], status: 'planned' },
+  { slug: 'cron', category: 'date', name: 'cron 표현식 해석', description: 'cron 표현식 풀이와 다음 실행 시각', keywords: ['cron', 'crontab', '스케줄'], status: 'planned' },
+
+  // ── PDF ────────────────────────────────────
+  { slug: 'merge', category: 'pdf', name: 'PDF 합치기', description: '여러 PDF를 순서대로 하나로 합치기', keywords: ['merge', 'pdf', '병합', '합치기'], status: 'ready', fileBased: true },
+  { slug: 'split', category: 'pdf', name: 'PDF 나누기', description: '페이지 추출, 범위별·낱장 분할', keywords: ['split', 'extract', '분할', '추출'], status: 'ready', fileBased: true },
+  { slug: 'image-to-pdf', category: 'pdf', name: '이미지 → PDF', description: 'JPG·PNG·WebP 이미지를 PDF 한 파일로', keywords: ['jpg to pdf', 'png to pdf', '사진', '이미지'], status: 'ready', fileBased: true },
+  { slug: 'to-image', category: 'pdf', name: 'PDF → 이미지', description: 'PDF 페이지를 PNG·JPG로 저장', keywords: ['pdf to jpg', 'pdf to png', '변환'], status: 'ready', fileBased: true },
+  { slug: 'compress', category: 'pdf', name: 'PDF 압축', description: 'PDF 용량 줄이기 (Ghostscript)', keywords: ['compress', '용량', '압축'], status: 'planned', fileBased: true, needsServer: true },
+  { slug: 'office-to-pdf', category: 'pdf', name: 'Office → PDF', description: 'Word·Excel·PPT 문서를 PDF로', keywords: ['word', 'excel', 'ppt', 'docx', 'xlsx'], status: 'planned', fileBased: true, needsServer: true },
+  { slug: 'ocr', category: 'pdf', name: 'OCR 텍스트 추출', description: '스캔 PDF·이미지에서 한글 텍스트 추출', keywords: ['ocr', '문자 인식', '스캔'], status: 'planned', fileBased: true },
+  { slug: 'watermark', category: 'pdf', name: '워터마크·페이지 번호', description: 'PDF에 워터마크, 페이지 번호 넣기', keywords: ['watermark', 'page number', '쪽번호'], status: 'planned', fileBased: true },
+
+  // ── 이미지 ─────────────────────────────────
+  { slug: 'convert', category: 'image', name: '이미지 변환·압축', description: '크기 조절, 화질 압축, JPG·PNG·WebP 변환', keywords: ['resize', 'compress', 'webp', '리사이즈', '용량'], status: 'ready', fileBased: true },
+  { slug: 'heic', category: 'image', name: 'HEIC → JPG', description: '아이폰 사진(HEIC)을 JPG로', keywords: ['heic', 'iphone', '아이폰'], status: 'planned', fileBased: true },
+  { slug: 'qr', category: 'image', name: 'QR코드 만들기', description: 'URL·텍스트를 QR코드로', keywords: ['qr', 'qrcode', '큐알'], status: 'planned' },
+
+  // ── 텍스트 ─────────────────────────────────
+  { slug: 'count', category: 'text', name: '글자 수 세기', description: '공백 포함·제외 글자 수, 바이트 (자소서용)', keywords: ['count', 'characters', '글자수', '자소서', '바이트'], status: 'ready' },
+  { slug: 'diff', category: 'text', name: '텍스트 비교', description: '두 텍스트의 차이 비교', keywords: ['diff', 'compare', '비교'], status: 'planned' },
+  { slug: 'ko-en', category: 'text', name: '한영 오타 변환', description: 'dkssud → 안녕', keywords: ['한영', '오타', '자판'], status: 'planned' },
+
+  // ── 개발자 ─────────────────────────────────
+  { slug: 'json', category: 'dev', name: 'JSON 포매터', description: 'JSON 정리·압축·검증, 키 정렬', keywords: ['json', 'formatter', 'beautify', 'minify', 'validator'], status: 'ready' },
+  { slug: 'base64', category: 'dev', name: 'Base64 인코딩', description: 'Base64 인코딩·디코딩 (UTF-8, URL-safe)', keywords: ['base64', 'encode', 'decode', '인코딩'], status: 'ready' },
+  { slug: 'url-encode', category: 'dev', name: 'URL 인코딩', description: '퍼센트 인코딩·디코딩', keywords: ['url', 'encode', 'percent'], status: 'planned' },
+  { slug: 'jwt', category: 'dev', name: 'JWT 디코더', description: 'JWT 헤더·페이로드 확인', keywords: ['jwt', 'token'], status: 'planned' },
+  { slug: 'hash', category: 'dev', name: '해시 생성', description: 'MD5, SHA-1, SHA-256', keywords: ['hash', 'md5', 'sha256'], status: 'planned' },
+  { slug: 'sql', category: 'dev', name: 'SQL 포매터', description: 'SQL 들여쓰기 정리', keywords: ['sql', 'formatter', 'query'], status: 'planned' },
+
+  // ── 생활 계산기 ─────────────────────────────
+  { slug: 'area', category: 'calc', name: '평 ↔ ㎡ 변환', description: '평수와 제곱미터 상호 변환', keywords: ['평', '제곱미터', 'm2', '면적', '평수'], status: 'ready' },
+  { slug: 'salary', category: 'calc', name: '연봉 실수령액', description: '4대보험·소득세 공제 후 월 실수령액', keywords: ['연봉', '실수령', '월급'], status: 'planned' },
+  { slug: 'loan', category: 'calc', name: '대출 이자 계산', description: '원리금균등·원금균등 상환표', keywords: ['대출', '이자', '상환'], status: 'planned' },
+];
+
+export const readyTools = tools.filter((t) => t.status === 'ready');
+
+export function getCategory(id: CategoryId): Category {
+  const c = categories.find((x) => x.id === id);
+  if (!c) throw new Error(`unknown category: ${id}`);
+  return c;
+}
+
+export function getTool(category: CategoryId, slug: string): Tool {
+  const t = tools.find((x) => x.category === category && x.slug === slug);
+  if (!t) throw new Error(`unknown tool: ${category}/${slug}`);
+  return t;
+}
+
+/** localStorage 등에서 쓰는 도구 고유 키 (예: 'pdf/merge') */
+export const toolKey = (t: Pick<Tool, 'category' | 'slug'>) => `${t.category}/${t.slug}`;
+
+/** base 경로를 붙인 URL. 하위 경로 배포(BASE_PATH)에서도 링크가 깨지지 않게 한다. */
+export function withBase(path: string): string {
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+  return `${base}${path.startsWith('/') ? path : `/${path}`}`;
+}
+
+export const toolPath = (t: Pick<Tool, 'category' | 'slug'>) => withBase(`/${t.category}/${t.slug}/`);
+export const categoryPath = (id: CategoryId) => withBase(`/${id}/`);

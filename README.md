@@ -1,0 +1,116 @@
+# Toolbox
+
+자주 쓰는 계산기와 변환기를 한곳에 모은 유틸리티 사이트입니다.
+날짜 계산, Epoch 변환, PDF 합치기·나누기, 이미지 변환, 글자 수 세기 같은 도구를 담고 있어요.
+
+모든 처리는 **브라우저 안에서** 끝납니다. 파일을 서버로 올리지 않아서 개인정보 걱정이 없고, 정적 호스팅만으로 운영할 수 있어요.
+브라우저만으로 어려운 기능(Office → PDF, PDF 압축 등)은 나중에 `server/`로 붙일 예정입니다. 자세한 계획은 [docs/ROADMAP.md](docs/ROADMAP.md)에 있어요.
+
+## 지금 들어 있는 도구
+
+| 분류 | 도구 | 경로 |
+|---|---|---|
+| 날짜·시간 | Epoch 변환기 (초·밀리·마이크로·나노초 자동 인식, 타임존, 일/월/년 경계) | `/date/epoch/` |
+| | 날짜 계산기 (기간, 더하기·빼기, D-day) | `/date/calculator/` |
+| | 만 나이 계산기 | `/date/age/` |
+| | 영업일 계산기 (한국 공휴일·대체공휴일 반영) | `/date/workdays/` |
+| PDF | PDF 합치기 | `/pdf/merge/` |
+| | PDF 나누기 (추출, 범위별, 낱장) | `/pdf/split/` |
+| | 이미지 → PDF | `/pdf/image-to-pdf/` |
+| | PDF → 이미지 | `/pdf/to-image/` |
+| 이미지 | 이미지 변환·압축 (리사이즈, WebP/JPG/PNG) | `/image/convert/` |
+| 텍스트 | 글자 수 세기 (공백 포함·제외, 바이트) | `/text/count/` |
+| 개발자 | JSON 포매터, Base64 인코딩 | `/dev/json/`, `/dev/base64/` |
+| 생활 계산기 | 평 ↔ ㎡ 변환 | `/calc/area/` |
+
+공통 기능으로 Ctrl+K(⌘K) 도구 검색, 즐겨찾기·최근 사용(localStorage), 다크 모드가 있어요.
+
+## 기술 스택
+
+- [Astro](https://astro.build) 7: 도구마다 정적 HTML 페이지를 만든다 (SEO에 유리)
+- React 19: 도구 UI만 island로 hydrate
+- [pdf-lib](https://pdf-lib.js.org): PDF 합치기·나누기·이미지 → PDF
+- [pdf.js](https://mozilla.github.io/pdf.js/) (pdfjs-dist): PDF → 이미지 렌더링
+- [fflate](https://github.com/101arrowz/fflate): 여러 파일을 zip으로 묶기
+- [@hyunbinseo/holidays-kr](https://github.com/hyunbinseo/holidays-kr): 한국 공휴일 데이터
+- Vitest: `src/lib`의 순수 로직 테스트
+
+PDF 라이브러리는 버튼을 누를 때 동적 import로 불러와요. 그래서 PDF 도구 페이지도 처음 열 때는 가볍습니다.
+
+## 시작하기
+
+Node.js 22.12 이상이 필요해요.
+
+```bash
+npm install
+npm run dev        # http://localhost:4321
+npm test           # 로직 단위 테스트
+npm run check      # 타입 검사 (astro sync + tsc)
+npm run build      # dist/에 정적 사이트 생성
+npm run preview    # 빌드 결과 미리보기
+```
+
+`dev`와 `build` 전에 `scripts/copy-pdfjs-assets.mjs`가 자동으로 돌아요. 이 스크립트는 pdf.js가 쓰는 CJK cMap, 표준 폰트, wasm을 `public/pdfjs/`로 복사합니다. 이 폴더는 git에 올리지 않아요.
+
+## 디렉터리 구조
+
+```
+toolbox/
+├── src/
+│   ├── tools/registry.ts     # ★ 도구 목록 단일 소스 (홈·검색·카테고리·title이 전부 여기서 나옴)
+│   ├── config/site.ts        # 사이트 이름, 설명
+│   ├── layouts/
+│   │   ├── BaseLayout.astro  # <head>, 헤더, 푸터, 테마 초기화
+│   │   └── ToolLayout.astro  # 도구 페이지 공통 (경로, 제목, 즐겨찾기, 개인정보 안내, 관련 도구)
+│   ├── components/           # 헤더, 도구 카드, Ctrl+K 검색, 즐겨찾기
+│   │   └── ui/               # Dropzone, CopyButton, Segmented, FileRow 같은 공통 UI
+│   ├── features/<분류>/       # 도구별 React 컴포넌트 (화면 담당)
+│   ├── lib/                  # 순수 로직 (계산·변환 담당, 테스트 대상)
+│   ├── pages/
+│   │   ├── index.astro       # 홈
+│   │   ├── [category]/       # 분류 페이지 (/date/, /pdf/ ...)
+│   │   └── <분류>/<slug>.astro  # 도구 페이지 (얇은 껍데기)
+│   └── styles/global.css     # CSS 변수 기반 라이트/다크 테마
+├── tests/                    # Vitest (src/lib 대상)
+├── scripts/                  # 빌드 보조 스크립트
+├── server/                   # (예정) 서버가 필요한 변환 기능
+└── docs/ROADMAP.md           # 추가할 도구 목록과 서버 계획
+```
+
+화면(`features/`)과 로직(`lib/`)을 나눠 둔 이유가 있어요. 날짜 계산이나 페이지 범위 파싱 같은 로직은 브라우저 없이 테스트할 수 있고, 나중에 서버 쪽에서도 같은 코드를 쓸 수 있어요.
+
+## 새 도구 추가하기
+
+1. `src/tools/registry.ts`의 `tools`에 항목을 추가해요. 로드맵에 있던 도구라면 `status`를 `'ready'`로 바꾸면 돼요.
+2. 계산 로직은 `src/lib/<이름>.ts`에 순수 함수로 쓰고 `tests/`에 테스트를 붙여요.
+3. 화면은 `src/features/<분류>/<컴포넌트>.tsx`에 React로 써요. 공통 UI는 `components/ui/`에 있어요.
+4. `src/pages/<분류>/<slug>.astro`를 만들어요. 기존 페이지를 복사해서 import만 바꾸면 돼요.
+
+```astro
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import MyTool from '@/features/dev/MyTool';
+import { getTool } from '@/tools/registry';
+---
+
+<ToolLayout tool={getTool('dev', 'my-tool')}>
+  <MyTool client:load />
+</ToolLayout>
+```
+
+홈 카드, 분류 페이지, Ctrl+K 검색에는 registry 항목만 추가하면 자동으로 반영돼요.
+
+### 구현할 때 주의할 점
+
+- **현재 시각처럼 서버 렌더와 브라우저 값이 다른 상태는 `useEffect`에서 채워요.** Astro가 HTML을 미리 만들기 때문에 그렇지 않으면 hydration 불일치가 나요.
+- **무거운 라이브러리는 이벤트 핸들러 안에서 `await import()`로 불러와요.** `pdfjs-dist`는 서버 렌더 중에 import하면 깨져요.
+- **pdf.js 렌더링은 `intent: 'print'`를 써요.** 기본값(display)은 requestAnimationFrame으로 나눠 그리기 때문에, 사용자가 다른 탭으로 가면 변환이 멈춰요.
+
+## 배포
+
+정적 파일(`dist/`)만 올리면 돼요.
+
+- Cloudflare Pages / Netlify / Vercel: 빌드 명령 `npm run build`, 출력 폴더 `dist`
+- GitHub Pages(하위 경로): `SITE_URL=https://leebong-su.github.io BASE_PATH=/toolbox npm run build`
+
+`BASE_PATH`를 주면 모든 내부 링크와 pdf.js 리소스 경로에 자동으로 붙어요 (`withBase()`).

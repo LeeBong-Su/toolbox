@@ -1,0 +1,45 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ToolCard from '@/components/ToolCard.astro';
+import HomeShortcuts from '@/components/HomeShortcuts';
+import { site } from '@/config/site';
+import { categories, categoryPath, getCategory, readyTools, toolKey, toolPath, tools } from '@/tools/registry';
+
+const shortcutItems = readyTools.map((t) => ({
+  key: toolKey(t),
+  name: t.name,
+  description: t.description,
+  keywords: t.keywords,
+  category: getCategory(t.category).name,
+  href: toolPath(t),
+}));
+---
+
+<BaseLayout>
+  <section class="hero">
+    <h1>{site.tagline}</h1>
+    <p>{site.description}</p>
+  </section>
+
+  <HomeShortcuts client:load items={shortcutItems} />
+
+  {
+    categories.map((c) => {
+      const ready = tools.filter((t) => t.category === c.id && t.status === 'ready');
+      const planned = tools.filter((t) => t.category === c.id && t.status === 'planned').length;
+      return (
+        <section>
+          <h2 class="section-title">
+            {c.icon} {c.name}
+            <a href={categoryPath(c.id)}>전체 보기{planned > 0 && ` · 준비 중 ${planned}개`}</a>
+          </h2>
+          <div class="tool-grid">
+            {ready.map((t) => (
+              <ToolCard tool={t} />
+            ))}
+          </div>
+        </section>
+      );
+    })
+  }
+</BaseLayout>

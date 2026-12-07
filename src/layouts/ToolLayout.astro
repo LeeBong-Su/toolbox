@@ -1,0 +1,47 @@
+---
+// 도구 페이지 공통 레이아웃: 경로 표시, 제목, 즐겨찾기, 개인정보 안내, 같은 분류 도구
+import BaseLayout from './BaseLayout.astro';
+import ToolActions from '@/components/ToolActions';
+import ToolCard from '@/components/ToolCard.astro';
+import { categoryPath, getCategory, toolKey, tools, withBase, type Tool } from '@/tools/registry';
+
+interface Props {
+  tool: Tool;
+}
+
+const { tool } = Astro.props;
+const cat = getCategory(tool.category);
+const related = tools.filter((t) => t.category === tool.category && t.slug !== tool.slug && t.status === 'ready');
+---
+
+<BaseLayout title={tool.name} description={tool.description} activeCategory={tool.category}>
+  <nav class="breadcrumb" aria-label="현재 위치">
+    <a href={withBase('/')}>홈</a> › <a href={categoryPath(cat.id)}>{cat.name}</a> › {tool.name}
+  </nav>
+  <div class="tool-head">
+    <div>
+      <h1>{tool.name}</h1>
+      <p>{tool.description}</p>
+    </div>
+    <ToolActions client:load toolKey={toolKey(tool)} />
+  </div>
+  {tool.fileBased && <p class="privacy-note">🔒 파일은 서버로 전송되지 않고 이 브라우저 안에서만 처리돼요</p>}
+
+  <slot />
+
+  <!-- 도구별 설명(선택). 페이지에서 slot="help"로 넣는다 -->
+  {Astro.slots.has('help') && (
+    <section class="card muted small" style="margin-top:16px">
+      <slot name="help" />
+    </section>
+  )}
+
+  {related.length > 0 && (
+    <>
+      <h2 class="section-title">같은 분류의 도구</h2>
+      <div class="tool-grid">
+        {related.map((t) => <ToolCard tool={t} />)}
+      </div>
+    </>
+  )}
+</BaseLayout>

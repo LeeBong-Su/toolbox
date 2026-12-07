@@ -1,0 +1,9 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import PdfSplit from '@/features/pdf/PdfSplit';
+import { getTool } from '@/tools/registry';
+---
+
+<ToolLayout tool={getTool('pdf', 'split')}>
+  <PdfSplit client:load />
+</ToolLayout>
