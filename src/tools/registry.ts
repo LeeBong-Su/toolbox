@@ -82,7 +82,7 @@ export const tools: Tool[] = [
 
   // ── 생활 계산기 ─────────────────────────────
   { slug: 'area', category: 'calc', name: '평 ↔ ㎡ 변환', description: '평수와 제곱미터 상호 변환', keywords: ['평', '제곱미터', 'm2', '면적', '평수'], status: 'ready' },
-  { slug: 'salary', category: 'calc', name: '연봉 실수령액', description: '4대보험·소득세 공제 후 월 실수령액', keywords: ['연봉', '실수령', '월급'], status: 'planned' },
+  { slug: 'salary', category: 'calc', name: '연봉 실수령액', description: '2026년 4대보험·간이세액표로 월 실수령액, 연봉별 표', keywords: ['연봉', '실수령', '실수령액', '월급', '세후', '4대보험', '간이세액표', '원천징수'], status: 'ready' },
   { slug: 'loan', category: 'calc', name: '대출 이자 계산', description: '원리금균등·원금균등·만기일시 상환표, 거치기간', keywords: ['대출', '이자', '상환', '주담대', '원리금', 'loan', 'mortgage'], status: 'ready' },
 ];
 

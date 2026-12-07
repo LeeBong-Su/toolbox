@@ -37,6 +37,7 @@
 | | SQL 포매터 (MySQL·MariaDB·Oracle 등) | `/dev/sql/` |
 | 생활 계산기 | 평 ↔ ㎡ 변환 | `/calc/area/` |
 | | 대출 이자 계산기 (원리금균등·원금균등·만기일시, 거치) | `/calc/loan/` |
+| | 연봉 실수령액 (2026년 4대보험·간이세액표) | `/calc/salary/` |
 
 공통 기능으로 Ctrl+K(⌘K) 도구 검색, 즐겨찾기·최근 사용(localStorage), 다크 모드가 있어요.
 
@@ -49,6 +50,7 @@
 - [fflate](https://github.com/101arrowz/fflate): 여러 파일을 zip으로 묶기, PDF 이미지 Flate 압축
 - [utif2](https://github.com/photopea/UTIF.js) (UTIF.js): TIFF 디코딩 (CCITT G3/G4, LZW, PackBits, Deflate, JPEG)
 - [@hyunbinseo/holidays-kr](https://github.com/hyunbinseo/holidays-kr): 한국 공휴일 데이터
+- `src/data/incomeTaxTable2026.ts`: 근로소득 간이세액표 (소득세법 시행령 별표 2, 2026. 2. 27. 개정). 법령 별표 PDF 값을 그대로 옮겼다. 개정되면 새 연도 파일을 추가한다
 - [korean-lunar-calendar](https://github.com/usingsky/korean_lunar_calendar_js): 음력 ↔ 양력 (천문연구원 데이터, 1000~2050년)
 - [croner](https://github.com/hexagon/croner), [cronstrue](https://github.com/bradymholt/cRonstrue): cron 다음 실행 시각, 한국어 설명
 - [diff](https://github.com/kpdecker/jsdiff) (jsdiff): 텍스트 비교

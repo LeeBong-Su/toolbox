@@ -1,0 +1,14 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import SalaryCalculator from '@/features/calc/SalaryCalculator';
+import { getTool } from '@/tools/registry';
+---
+
+<ToolLayout tool={getTool('calc', 'salary')}>
+  <SalaryCalculator client:load />
+  <Fragment slot="help">
+    <p>4대보험 근로자 부담분과 국세청 근로소득 간이세액표(2026년 2월 개정)에 따른 소득세, 지방소득세(소득세의 10%)를 빼서 계산해요. 간이세액표는 법령 별표 값을 그대로 넣어서 회사 급여 명세서와 같은 방식으로 나와요.</p>
+    <p>2026년 요율: 국민연금 9.5%(근로자 4.75%, 기준소득월액 41만~659만원), 건강보험 7.19%(근로자 3.595%), 장기요양 건강보험료의 13.14%, 고용보험 0.9%. 금액은 10원 미만을 버려요.</p>
+    <p>공제대상가족은 본인·배우자·부양가족(연 소득 100만원 이하)을 모두 센 수예요. 8~20세 자녀가 있으면 그 수도 따로 골라 주세요. 국민연금은 2027년에 10%로 오르는 등 요율은 해마다 바뀌니, 바뀐 요율은 '요율 직접 바꾸기'에서 넣어 계산할 수 있어요.</p>
+  </Fragment>
+</ToolLayout>
