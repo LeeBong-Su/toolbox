@@ -1,0 +1,13 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import CronExplainer from '@/features/date/CronExplainer';
+import { getTool } from '@/tools/registry';
+---
+
+<ToolLayout tool={getTool('date', 'cron')}>
+  <CronExplainer client:load />
+  <Fragment slot="help">
+    <p>5필드(분 시 일 월 요일)는 리눅스 crontab, 6필드(초 분 시 일 월 요일)는 Spring·Quartz 방식으로 읽어요. <code>L</code>(말일), <code>5#2</code>(둘째 금요일), <code>@daily</code> 같은 확장 문법도 해석해요.</p>
+    <p>요일 숫자는 0과 7이 일요일이에요. 다음 실행 시각은 고른 타임존 기준으로 계산하고, 서머타임 전환도 반영해요.</p>
+  </Fragment>
+</ToolLayout>

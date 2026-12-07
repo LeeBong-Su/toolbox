@@ -17,6 +17,8 @@
     "@astrojs/react": "^7.1.9",
     "@hyunbinseo/holidays-kr": "^5.2027.2",
     "astro": "^7.4.14",
+    "croner": "^11.1.0",
+    "cronstrue": "^3.64.0",
     "diff": "^9.0.0",
     "fflate": "^0.8.3",
     "pdf-lib": "^1.17.1",

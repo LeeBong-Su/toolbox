@@ -373,6 +373,10 @@ a.tool-card:hover {
   text-align: center;
 }
 
+/* cron 필드 */
+.cron-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
+.cron-fields .value { font-size: 18px; }
+
 /* 텍스트 비교 */
 .diff-table { width: 100%; border-collapse: collapse; font-size: 13px; table-layout: fixed; }
 .diff-table td { padding: 2px 8px; vertical-align: top; white-space: pre-wrap; word-break: break-word; }

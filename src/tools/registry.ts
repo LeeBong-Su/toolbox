@@ -48,7 +48,7 @@ export const tools: Tool[] = [
   { slug: 'workdays', category: 'date', name: '영업일 계산기', description: '한국 공휴일·대체공휴일을 빼고 영업일 계산', keywords: ['business day', 'workday', '근무일', '공휴일', '평일'], status: 'ready' },
   { slug: 'lunar', category: 'date', name: '음력 ↔ 양력 변환', description: '음력 생일, 제사일 확인', keywords: ['lunar', '음력', '양력'], status: 'planned' },
   { slug: 'timezone', category: 'date', name: '타임존 변환', description: '세계 시각 비교, 회의 시간 맞추기', keywords: ['timezone', 'utc', 'kst', '시차'], status: 'planned' },
-  { slug: 'cron', category: 'date', name: 'cron 표현식 해석', description: 'cron 표현식 풀이와 다음 실행 시각', keywords: ['cron', 'crontab', '스케줄'], status: 'planned' },
+  { slug: 'cron', category: 'date', name: 'cron 표현식 해석', description: 'cron 표현식 풀이와 다음 실행 시각 (타임존별)', keywords: ['cron', 'crontab', '스케줄', '크론', 'quartz', 'spring', '배치'], status: 'ready' },
 
   // ── PDF ────────────────────────────────────
   { slug: 'merge', category: 'pdf', name: 'PDF 합치기', description: '여러 PDF를 순서대로 하나로 합치기', keywords: ['merge', 'pdf', '병합', '합치기'], status: 'ready', fileBased: true },
