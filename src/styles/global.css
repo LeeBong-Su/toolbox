@@ -377,6 +377,9 @@ a.tool-card:hover {
   text-align: center;
 }
 
+/* HEIC 변환 대기 칸 */
+.heic-placeholder { aspect-ratio: 4 / 3; display: grid; place-items: center; background: var(--surface-2); border-radius: 8px; color: var(--text-muted); font-size: 13px; }
+
 /* 타임존 */
 .tz-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
 .tz-card.base { border-color: var(--primary); }

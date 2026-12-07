@@ -21,6 +21,7 @@
     "cronstrue": "^3.64.0",
     "diff": "^9.0.0",
     "fflate": "^0.8.3",
+    "heic-to": "^1.6.7",
     "jsqr": "^1.4.0",
     "korean-lunar-calendar": "^0.4.0",
     "pdf-lib": "^1.17.1",

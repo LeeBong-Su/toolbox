@@ -64,7 +64,7 @@ export const tools: Tool[] = [
   // ── 이미지 ─────────────────────────────────
   { slug: 'convert', category: 'image', name: '이미지 변환·압축', description: '크기 조절, 화질 압축, JPG·PNG·WebP 변환', keywords: ['resize', 'compress', 'webp', '리사이즈', '용량'], status: 'ready', fileBased: true },
   { slug: 'tiff-to-image', category: 'image', name: 'TIFF → PNG·JPG', description: 'TIFF 각 쪽을 PNG·JPG·WebP 이미지로', keywords: ['tiff', 'tif', 'tiff to png', 'tiff to jpg', '팩스', '스캔'], status: 'ready', fileBased: true },
-  { slug: 'heic', category: 'image', name: 'HEIC → JPG', description: '아이폰 사진(HEIC)을 JPG로', keywords: ['heic', 'iphone', '아이폰'], status: 'planned', fileBased: true },
+  { slug: 'heic', category: 'image', name: 'HEIC → JPG', description: '아이폰 사진(HEIC)을 JPG·PNG·WebP로, 여러 장 한 번에', keywords: ['heic', 'heif', 'iphone', '아이폰', '아이폰 사진', 'jpg 변환', '사진 변환'], status: 'ready', fileBased: true },
   { slug: 'qr', category: 'image', name: 'QR코드 만들기·읽기', description: 'URL·Wi-Fi·연락처 QR 만들기(PNG·SVG), 이미지에서 QR 읽기', keywords: ['qr', 'qrcode', '큐알', '큐알코드', 'wifi', '와이파이', 'vcard', '명함', 'qr 스캔'], status: 'ready' },
 
   // ── 텍스트 ─────────────────────────────────

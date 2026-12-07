@@ -14,6 +14,9 @@
 | | 날짜 계산기 (기간, 초~년 단위 더하기·빼기, D-day) | `/date/calculator/` |
 | | 만 나이 계산기 | `/date/age/` |
 | | 영업일 계산기 (한국 공휴일·대체공휴일 반영) | `/date/workdays/` |
+| | cron 표현식 해석 (다음 실행 시각, 타임존) | `/date/cron/` |
+| | 타임존 변환 (세계 시각, 회의 시간 맞추기, 서머타임) | `/date/timezone/` |
+| | 음력 ↔ 양력 (윤달, 간지·띠, 해마다 양력 날짜) | `/date/lunar/` |
 | PDF | PDF 합치기 | `/pdf/merge/` |
 | | PDF 나누기 (추출, 범위별, 낱장) | `/pdf/split/` |
 | | 이미지 → PDF (TIFF 포함) | `/pdf/image-to-pdf/` |
@@ -21,9 +24,18 @@
 | | PDF → 이미지 | `/pdf/to-image/` |
 | 이미지 | 이미지 변환·압축 (리사이즈, WebP/JPG/PNG) | `/image/convert/` |
 | | TIFF → PNG·JPG·WebP | `/image/tiff-to-image/` |
+| | HEIC → JPG·PNG·WebP (아이폰 사진, 여러 장) | `/image/heic/` |
+| | QR코드 만들기·읽기 (URL·Wi-Fi·연락처, PNG·SVG) | `/image/qr/` |
 | 텍스트 | 글자 수 세기 (공백 포함·제외, 바이트) | `/text/count/` |
+| | 텍스트 비교 (줄·단어·글자, 좌우 나란히) | `/text/diff/` |
+| | 한영 오타 변환 (두벌식) | `/text/ko-en/` |
 | 개발자 | JSON 포매터, Base64 인코딩 | `/dev/json/`, `/dev/base64/` |
+| | URL 인코딩·디코딩 (UTF-8/EUC-KR, URL 분석) | `/dev/url-encode/` |
+| | JWT 디코더 (만료 시각, 서명 확인) | `/dev/jwt/` |
+| | 해시 생성 (MD5·SHA·HMAC, 체크섬 비교) | `/dev/hash/` |
+| | SQL 포매터 (MySQL·MariaDB·Oracle 등) | `/dev/sql/` |
 | 생활 계산기 | 평 ↔ ㎡ 변환 | `/calc/area/` |
+| | 대출 이자 계산기 (원리금균등·원금균등·만기일시, 거치) | `/calc/loan/` |
 
 공통 기능으로 Ctrl+K(⌘K) 도구 검색, 즐겨찾기·최근 사용(localStorage), 다크 모드가 있어요.
 
@@ -36,6 +48,13 @@
 - [fflate](https://github.com/101arrowz/fflate): 여러 파일을 zip으로 묶기, PDF 이미지 Flate 압축
 - [utif2](https://github.com/photopea/UTIF.js) (UTIF.js): TIFF 디코딩 (CCITT G3/G4, LZW, PackBits, Deflate, JPEG)
 - [@hyunbinseo/holidays-kr](https://github.com/hyunbinseo/holidays-kr): 한국 공휴일 데이터
+- [korean-lunar-calendar](https://github.com/usingsky/korean_lunar_calendar_js): 음력 ↔ 양력 (천문연구원 데이터, 1000~2050년)
+- [croner](https://github.com/hexagon/croner), [cronstrue](https://github.com/bradymholt/cRonstrue): cron 다음 실행 시각, 한국어 설명
+- [diff](https://github.com/kpdecker/jsdiff) (jsdiff): 텍스트 비교
+- [sql-formatter](https://github.com/sql-formatter-org/sql-formatter): SQL 정리
+- [spark-md5](https://github.com/satazor/js-spark-md5): MD5 (SHA 계열은 Web Crypto)
+- [qrcode](https://github.com/soldair/node-qrcode), [jsQR](https://github.com/cozmo/jsQR): QR코드 만들기·읽기
+- [heic-to](https://github.com/hoppergee/heic-to) (libheif, LGPL-3.0): HEIC 디코딩. 수정 없이 별도 청크(워커)로만 불러온다
 - Vitest: `src/lib`의 순수 로직 테스트
 
 PDF 라이브러리는 버튼을 누를 때 동적 import로 불러와요. 그래서 PDF 도구 페이지도 처음 열 때는 가볍습니다.

@@ -30,7 +30,7 @@ export async function convertImage(file: Blob, opt: ConvertOptions): Promise<{ b
   try {
     bmp = await createImageBitmap(file); // EXIF 회전 정보는 브라우저가 반영
   } catch {
-    throw new Error('이 브라우저가 읽을 수 없는 이미지예요 (HEIC는 준비 중)');
+    throw new Error('이 브라우저가 읽을 수 없는 이미지예요 (HEIC는 HEIC → JPG 도구를 써 주세요)');
   }
   const { width, height } = fitSize(bmp.width, bmp.height, opt.maxWidth, opt.maxHeight);
   const canvas = document.createElement('canvas');

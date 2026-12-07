@@ -22,10 +22,14 @@ function matchesAccept(file: File, accept: string): boolean {
 export default function Dropzone({ accept, multiple = false, onFiles, title, hint }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
+  const [rejected, setRejected] = useState<string[]>([]);
 
   const handle = (list: FileList | null) => {
     if (!list) return;
-    const files = Array.from(list).filter((f) => matchesAccept(f, accept));
+    const all = Array.from(list);
+    const files = all.filter((f) => matchesAccept(f, accept));
+    // 형식이 안 맞는 파일은 조용히 버리지 않고 알려 준다
+    setRejected(all.filter((f) => !files.includes(f)).map((f) => f.name));
     if (files.length) onFiles(multiple ? files : files.slice(0, 1));
   };
 
@@ -49,6 +53,12 @@ export default function Dropzone({ accept, multiple = false, onFiles, title, hin
     >
       <span className="title">{title ?? (multiple ? '파일들을 끌어다 놓거나 클릭해서 선택' : '파일을 끌어다 놓거나 클릭해서 선택')}</span>
       {hint && <span className="small">{hint}</span>}
+      {rejected.length > 0 && (
+        <span className="small" style={{ color: 'var(--danger)' }}>
+          이 도구에서 받지 않는 형식이라 뺐어요: {rejected.slice(0, 3).join(', ')}
+          {rejected.length > 3 && ` 외 ${rejected.length - 3}개`}
+        </span>
+      )}
       <input
         ref={inputRef}
         type="file"

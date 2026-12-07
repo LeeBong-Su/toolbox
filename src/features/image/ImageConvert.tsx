@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import Dropzone from '@/components/ui/Dropzone';
 import Segmented from '@/components/ui/Segmented';
 import { downloadBlob, formatBytes, stripExt, zipFiles } from '@/lib/download';
-import { isTiffFile } from '@/lib/fileTypes';
+import { HEIC_ACCEPT, TIFF_ACCEPT, isHeicFile, isTiffFile } from '@/lib/fileTypes';
 import { EXT, type OutFormat } from '@/lib/image';
 import { withBase } from '@/lib/base';
 
@@ -23,6 +23,7 @@ export default function ImageConvert() {
   const [maxH, setMaxH] = useState('');
   const [busy, setBusy] = useState(false);
   const [tiffSkipped, setTiffSkipped] = useState(0);
+  const [heicSkipped, setHeicSkipped] = useState(0);
   const itemsRef = useRef(items);
   itemsRef.current = items;
 
@@ -37,9 +38,10 @@ export default function ImageConvert() {
 
   const add = (files: File[]) => {
     // TIFF는 브라우저가 직접 못 그려서 전용 도구(여러 쪽·팩스 지원)로 안내한다
-    const tiffs = files.filter(isTiffFile);
-    setTiffSkipped(tiffs.length);
-    const rest = files.filter((f) => !isTiffFile(f));
+    // HEIC는 크롬·엣지가 못 열어서 전용 도구(libheif)로 안내한다
+    setTiffSkipped(files.filter(isTiffFile).length);
+    setHeicSkipped(files.filter(isHeicFile).length);
+    const rest = files.filter((f) => !isTiffFile(f) && !isHeicFile(f));
     setItems((p) => [...p, ...rest.map((file) => ({ id: crypto.randomUUID(), file, url: URL.createObjectURL(file) }))]);
   };
 
@@ -83,7 +85,12 @@ export default function ImageConvert() {
 
   return (
     <div className="stack">
-      <Dropzone accept="image/*" multiple onFiles={add} title="이미지들을 끌어다 놓거나 클릭해서 선택" hint="JPG, PNG, WebP, GIF, BMP, AVIF" />
+      <Dropzone accept={`image/*,${HEIC_ACCEPT},${TIFF_ACCEPT}`} multiple onFiles={add} title="이미지들을 끌어다 놓거나 클릭해서 선택" hint="JPG, PNG, WebP, GIF, BMP, AVIF" />
+      {heicSkipped > 0 && (
+        <div className="alert info">
+          HEIC {heicSkipped}개는 빼 뒀어요. 아이폰 사진은 <a href={withBase('/image/heic/')}>HEIC → JPG</a> 도구에서 변환할 수 있어요.
+        </div>
+      )}
       {tiffSkipped > 0 && (
         <div className="alert info">
           TIFF {tiffSkipped}개는 빼 뒀어요. TIFF는 <a href={withBase('/image/tiff-to-image/')}>TIFF → PNG·JPG</a> 도구에서 여러 쪽까지 변환할 수 있어요.
