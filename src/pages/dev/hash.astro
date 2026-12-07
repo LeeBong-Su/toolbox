@@ -1,0 +1,13 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import HashTool from '@/features/dev/HashTool';
+import { getTool } from '@/tools/registry';
+---
+
+<ToolLayout tool={getTool('dev', 'hash')}>
+  <HashTool client:load />
+  <Fragment slot="help">
+    <p>다운로드한 파일의 체크섬을 확인할 때는 배포 페이지에 적힌 값을 '기대값과 비교'에 붙여 넣으면 어느 알고리즘과 맞는지 알려 줘요. 파일은 업로드되지 않아요.</p>
+    <p>MD5와 SHA-1은 충돌 공격이 알려져 있어서 보안 용도(비밀번호 저장, 서명)로는 쓰면 안 돼요. 파일이 깨졌는지 확인하는 정도로만 쓰세요.</p>
+  </Fragment>
+</ToolLayout>
