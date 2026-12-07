@@ -75,7 +75,7 @@ export const tools: Tool[] = [
   // ── 개발자 ─────────────────────────────────
   { slug: 'json', category: 'dev', name: 'JSON 포매터', description: 'JSON 정리·압축·검증, 키 정렬', keywords: ['json', 'formatter', 'beautify', 'minify', 'validator'], status: 'ready' },
   { slug: 'base64', category: 'dev', name: 'Base64 인코딩', description: 'Base64 인코딩·디코딩 (UTF-8, URL-safe)', keywords: ['base64', 'encode', 'decode', '인코딩'], status: 'ready' },
-  { slug: 'url-encode', category: 'dev', name: 'URL 인코딩', description: '퍼센트 인코딩·디코딩', keywords: ['url', 'encode', 'percent'], status: 'planned' },
+  { slug: 'url-encode', category: 'dev', name: 'URL 인코딩', description: '퍼센트 인코딩·디코딩(EUC-KR 포함), 쿼리 파라미터 분석', keywords: ['url', 'encode', 'decode', 'percent', 'encodeURIComponent', '쿼리', '퍼센트'], status: 'ready' },
   { slug: 'jwt', category: 'dev', name: 'JWT 디코더', description: 'JWT 헤더·페이로드 확인', keywords: ['jwt', 'token'], status: 'planned' },
   { slug: 'hash', category: 'dev', name: '해시 생성', description: 'MD5, SHA-1, SHA-256', keywords: ['hash', 'md5', 'sha256'], status: 'planned' },
   { slug: 'sql', category: 'dev', name: 'SQL 포매터', description: 'SQL 들여쓰기 정리', keywords: ['sql', 'formatter', 'query'], status: 'planned' },
