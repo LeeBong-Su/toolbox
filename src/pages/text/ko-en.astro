@@ -1,0 +1,13 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import KoEnConvert from '@/features/text/KoEnConvert';
+import { getTool } from '@/tools/registry';
+---
+
+<ToolLayout tool={getTool('text', 'ko-en')}>
+  <KoEnConvert client:load />
+  <Fragment slot="help">
+    <p>한/영 전환을 깜빡하고 친 글을 두벌식 자판 기준으로 되돌려요. '자동'은 글에 한글이 있으면 영문으로, 없으면 한글로 바꿔요.</p>
+    <p>Caps Lock이 켜진 채로 쳤다면 'Caps Lock 켜고 친 글'을 켜세요. 대문자를 소문자로 보고 바꿔서, R·E·Q가 ㄲ·ㄸ·ㅃ로 바뀌지 않아요.</p>
+  </Fragment>
+</ToolLayout>

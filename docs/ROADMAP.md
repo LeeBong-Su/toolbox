@@ -16,7 +16,6 @@
 | 이미지 | HEIC → JPG | `heic2any` (libheif wasm) |
 | 이미지 | QR코드 생성·판독 | `qrcode`, 판독은 `BarcodeDetector` 또는 `jsQR` |
 | 이미지 | 자르기, EXIF 제거 | canvas로 다시 그리면 EXIF는 자동으로 빠짐 |
-| 텍스트 | 한영 오타 변환 | 두벌식 자판 매핑 + 자모 조합 |
 | 개발자 | UUID | `crypto.randomUUID()`, v7(시간순) |
 | 개발자 | SQL 포매터 | `sql-formatter` (MySQL/MariaDB/Oracle 방언 지원) |
 | 계산기 | 연봉 실수령액 | 4대보험 요율·간이세액표는 해마다 바뀌므로 `src/data/<연도>.json`으로 분리 |

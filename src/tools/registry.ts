@@ -70,7 +70,7 @@ export const tools: Tool[] = [
   // ── 텍스트 ─────────────────────────────────
   { slug: 'count', category: 'text', name: '글자 수 세기', description: '공백 포함·제외 글자 수, 바이트 (자소서용)', keywords: ['count', 'characters', '글자수', '자소서', '바이트'], status: 'ready' },
   { slug: 'diff', category: 'text', name: '텍스트 비교', description: '두 글의 차이를 줄·단어·글자 단위로 (좌우 나란히)', keywords: ['diff', 'compare', '비교', '차이', '변경'], status: 'ready' },
-  { slug: 'ko-en', category: 'text', name: '한영 오타 변환', description: 'dkssud → 안녕', keywords: ['한영', '오타', '자판'], status: 'planned' },
+  { slug: 'ko-en', category: 'text', name: '한영 오타 변환', description: 'dkssud → 안녕, ㅗ디ㅣㅐ → hello (두벌식)', keywords: ['한영', '오타', '자판', '한영전환', '두벌식', 'dkssud'], status: 'ready' },
 
   // ── 개발자 ─────────────────────────────────
   { slug: 'json', category: 'dev', name: 'JSON 포매터', description: 'JSON 정리·압축·검증, 키 정렬', keywords: ['json', 'formatter', 'beautify', 'minify', 'validator'], status: 'ready' },
