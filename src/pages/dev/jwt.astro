@@ -1,0 +1,13 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import JwtDecoder from '@/features/dev/JwtDecoder';
+import { getTool } from '@/tools/registry';
+---
+
+<ToolLayout tool={getTool('dev', 'jwt')}>
+  <JwtDecoder client:load />
+  <Fragment slot="help">
+    <p>토큰과 키는 서버로 보내지 않고 브라우저의 Web Crypto로만 확인해요. 운영 토큰을 붙여 넣어도 이 페이지 밖으로 나가지 않아요.</p>
+    <p>서명 확인은 HS256·384·512(비밀키)와 RS·PS·ES 256·384·512(PEM 공개키)를 지원해요. 암호화된 JWT(JWE)는 키 없이 내용을 볼 수 없어요.</p>
+  </Fragment>
+</ToolLayout>
