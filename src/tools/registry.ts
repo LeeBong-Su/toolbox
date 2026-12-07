@@ -5,6 +5,8 @@
 //   2) src/features/<카테고리>/에 React 컴포넌트 작성
 //   3) src/pages/<카테고리>/<slug>.astro 페이지 생성 (기존 페이지 복사)
 
+import { withBase } from '@/lib/base';
+
 export type CategoryId = 'date' | 'pdf' | 'image' | 'text' | 'dev' | 'calc';
 
 export interface Category {
@@ -99,11 +101,8 @@ export function getTool(category: CategoryId, slug: string): Tool {
 /** localStorage 등에서 쓰는 도구 고유 키 (예: 'pdf/merge') */
 export const toolKey = (t: Pick<Tool, 'category' | 'slug'>) => `${t.category}/${t.slug}`;
 
-/** base 경로를 붙인 URL. 하위 경로 배포(BASE_PATH)에서도 링크가 깨지지 않게 한다. */
-export function withBase(path: string): string {
-  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-  return `${base}${path.startsWith('/') ? path : `/${path}`}`;
-}
+/** base 경로를 붙인 URL (구현은 src/lib/base.ts). 페이지에서 쓰기 편하게 여기서도 내보낸다. */
+export { withBase };
 
 export const toolPath = (t: Pick<Tool, 'category' | 'slug'>) => withBase(`/${t.category}/${t.slug}/`);
 export const categoryPath = (id: CategoryId) => withBase(`/${id}/`);

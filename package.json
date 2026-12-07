@@ -10,7 +10,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "test": "vitest run",
-    "check": "astro sync && tsc --noEmit"
+    "check": "astro sync && tsc --noEmit",
+    "deploy": "bash scripts/deploy-gh-pages.sh"
   },
   "dependencies": {
     "@astrojs/react": "^7.1.9",

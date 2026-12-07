@@ -1,7 +1,7 @@
 // PDF 페이지 → 이미지 렌더링 (pdf.js). 브라우저 전용이라 컴포넌트에서 동적 import로만 쓴다.
 import * as pdfjs from 'pdfjs-dist';
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
-import { withBase } from '@/tools/registry';
+import { withBase } from '@/lib/base';
 
 pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
 

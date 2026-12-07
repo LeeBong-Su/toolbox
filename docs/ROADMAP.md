@@ -41,4 +41,4 @@
 - [ ] PWA (오프라인에서도 동작)
 - [ ] 도구별 OG 이미지
 - [ ] sitemap.xml (`@astrojs/sitemap`, SITE_URL 확정 후)
-- [ ] GitHub Actions CI (test + build). fine-grained 토큰에 Workflows 권한이 있어야 push 가능
+- [ ] GitHub Actions CI (test + build) + main push 시 Pages 자동 배포. 지금은 `npm run deploy`로 수동 배포. fine-grained 토큰에 Workflows 권한이 있어야 workflow 파일을 push할 수 있음
