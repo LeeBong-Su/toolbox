@@ -235,6 +235,7 @@ label.check {
   box-shadow: var(--shadow);
 }
 .card + .card { margin-top: 16px; }
+.grid-2 > .card + .card, .tz-cards > .card + .card { margin-top: 0; }
 .card > :first-child { margin-top: 0; }
 .card > :last-child { margin-bottom: 0; }
 .card h2 { font-size: 17px; }
@@ -378,7 +379,6 @@ a.tool-card:hover {
 
 /* 타임존 */
 .tz-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
-.tz-cards .card + .card { margin-top: 0; }
 .tz-card.base { border-color: var(--primary); }
 .tz-card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
 .tz-card-head .small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

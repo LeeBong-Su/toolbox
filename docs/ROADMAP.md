@@ -11,7 +11,6 @@
 | PDF | 비밀번호 걸기/풀기 | `qpdf-wasm` 검토 (pdf-lib는 암호화 미지원) |
 | PDF | OCR | `tesseract.js` + `kor` 학습 데이터 (내려받는 용량이 커서 첫 실행이 느림) |
 | 이미지 | HEIC → JPG | `heic2any` (libheif wasm) |
-| 이미지 | QR코드 생성·판독 | `qrcode`, 판독은 `BarcodeDetector` 또는 `jsQR` |
 | 이미지 | 자르기, EXIF 제거 | canvas로 다시 그리면 EXIF는 자동으로 빠짐 |
 | 개발자 | UUID | `crypto.randomUUID()`, v7(시간순) |
 | 계산기 | 연봉 실수령액 | 4대보험 요율·간이세액표는 해마다 바뀌므로 `src/data/<연도>.json`으로 분리 |
