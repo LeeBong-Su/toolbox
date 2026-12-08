@@ -38,7 +38,7 @@ export const categories: Category[] = [
   { id: 'pdf', name: 'PDF', icon: '📄', description: '합치기, 나누기, 이미지·TIFF ↔ PDF 변환' },
   { id: 'image', name: '이미지', icon: '🖼️', description: '크기 조절, 압축, 포맷 변환, TIFF 변환' },
   { id: 'text', name: '텍스트', icon: '📝', description: '글자 수 세기, 텍스트 정리' },
-  { id: 'dev', name: '개발자', icon: '🛠️', description: 'JSON, Base64 등 개발 도구' },
+  { id: 'dev', name: '개발자', icon: '🛠️', description: 'JSON, SQL, IP 서브넷 등 개발 도구' },
   { id: 'calc', name: '생활 계산기', icon: '🧮', description: '단위 변환, 금융·생활 계산' },
 ];
 
@@ -84,6 +84,7 @@ export const tools: Tool[] = [
   { slug: 'jwt', category: 'dev', name: 'JWT 디코더', description: 'JWT 헤더·페이로드, 만료 시각(KST), 서명 확인', keywords: ['jwt', 'token', '토큰', 'bearer', 'hs256', 'rs256', '만료'], status: 'ready' },
   { slug: 'hash', category: 'dev', name: '해시 생성', description: 'MD5·SHA-1·SHA-256/384/512, HMAC, 파일 체크섬 비교', keywords: ['hash', 'md5', 'sha1', 'sha256', 'sha512', 'hmac', 'checksum', '체크섬', '해시'], status: 'ready' },
   { slug: 'uuid', category: 'dev', name: 'UUID 생성·분석', description: 'UUID v4·v7·v1·v5, ULID 만들기, 들어 있는 시각·DB별 표기 확인', keywords: ['uuid', 'guid', 'ulid', 'uuidv7', 'v4', 'v7', 'uuid_to_bin', 'binary(16)', '고유 아이디', '기본키'], status: 'ready' },
+  { slug: 'subnet', category: 'dev', name: 'IP 대역·서브넷 계산기', description: 'CIDR·넷마스크 변환, 시작~끝 범위 ↔ CIDR, 서브넷 나누기 (IPv4·IPv6)', keywords: ['ip', 'cidr', 'subnet', 'netmask', '서브넷', '서브넷 마스크', '넷마스크', '대역', 'ip 대역', '아이피', '와일드카드 마스크', 'ipv6', '브로드캐스트', 'ip 범위', '방화벽', 'acl'], status: 'ready' },
   { slug: 'sql', category: 'dev', name: 'SQL 포매터', description: 'MySQL·MariaDB·Oracle·PostgreSQL 쿼리 정리', keywords: ['sql', 'formatter', 'query', '쿼리', '정렬', 'mysql', 'oracle', 'mariadb', 'beautify'], status: 'ready' },
 
   // ── 생활 계산기 ─────────────────────────────

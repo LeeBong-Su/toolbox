@@ -47,8 +47,8 @@ export const categorySeo: Record<CategoryId, SeoMeta> = {
     description: '자소서 글자 수(공백 포함·제외, 바이트) 세기, 두 글의 차이 비교, 한/영 전환을 잊고 친 글 되돌리기를 무료로 바로 해요. 입력한 글은 서버로 보내지 않아요.',
   },
   dev: {
-    title: '개발자 도구 모음 - JSON·SQL 포매터, Base64, JWT',
-    description: 'JSON 정리·검증, SQL 포매터, Base64·URL 인코딩, JWT 디코더, MD5·SHA-256 해시, UUID v4·v7 생성을 무료로 써요. 입력값을 서버로 보내지 않아서 운영 토큰이나 쿼리를 붙여 넣어도 밖으로 나가지 않아요.',
+    title: '개발자 도구 모음 - JSON·SQL 포매터, IP 서브넷, JWT',
+    description: 'JSON 정리·검증, SQL 포매터, IP 서브넷 계산, Base64·URL 인코딩, JWT 디코더, MD5·SHA-256 해시, UUID 생성을 무료로 써요. 입력값을 서버로 보내지 않아서 운영 토큰이나 쿼리를 붙여 넣어도 밖으로 나가지 않아요.',
   },
   calc: {
     title: '생활 계산기 - 연말정산 환급, 연봉 실수령액, 대출 이자',
@@ -199,6 +199,11 @@ export const toolSeo: Record<string, ToolSeo> = {
   'dev/uuid': {
     title: 'UUID 생성기 - UUID v4·v7, ULID 생성·분석',
     description: 'UUID v4·v7·v1·v5와 ULID를 여러 개 한 번에 만들고, 붙여 넣은 UUID의 버전과 안에 든 시각, MySQL·Oracle·SQL Server용 표기를 보여 줘요. 브라우저의 암호학적 난수(crypto)로 만들어요.',
+    appCategory: 'DeveloperApplication',
+  },
+  'dev/subnet': {
+    title: 'IP 서브넷 계산기 - CIDR·넷마스크·IP 대역 변환',
+    description: 'CIDR이나 IP·넷마스크를 넣으면 네트워크·브로드캐스트 주소, 사용 가능한 IP 범위와 개수를 보여 줘요. 시작~끝 범위를 CIDR로 바꾸고, 대역 합치기와 서브넷 나누기, IPv6도 돼요. 입력값은 서버로 보내지 않아요.',
     appCategory: 'DeveloperApplication',
   },
   'dev/sql': {

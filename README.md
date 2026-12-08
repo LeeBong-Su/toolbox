@@ -40,6 +40,7 @@
 | | 해시 생성 (MD5·SHA·HMAC, 체크섬 비교) | `/dev/hash/` |
 | | SQL 포매터 (MySQL·MariaDB·Oracle 등) | `/dev/sql/` |
 | | UUID 생성·분석 (v4·v7·v1·v6·v5·v3, ULID, DB별 표기) | `/dev/uuid/` |
+| | IP 대역·서브넷 계산기 (CIDR·넷마스크, 범위 ↔ CIDR, 서브넷 나누기, IPv6) | `/dev/subnet/` |
 | 생활 계산기 | 평 ↔ ㎡ 변환 | `/calc/area/` |
 | | 대출 이자 계산기 (원리금균등·원금균등·만기일시, 거치) | `/calc/loan/` |
 | | 연봉 실수령액 (2026년 4대보험·간이세액표) | `/calc/salary/` |

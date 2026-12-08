@@ -10,12 +10,13 @@ import { inlineHtml, linkPaths, plainText, toolContent } from '@/tools/content';
 import { calcSalary, childDeduction } from '@/lib/salary';
 import { calcYearEnd, cardDeduction, emptyInput } from '@/lib/yearEndTax';
 import { CHILD_CREDIT } from '@/data/yearEndTax2026';
+import { awsUsable, cidrText, formatIPv4, netmaskOf, parseBlock, rangeToCidrs, subnetInfo, wildcardOf } from '@/lib/ip';
 import { addDays, addMonths, daysBetween, diffYMD, formatYMD, internationalAge, nextBirthday, yearAge } from '@/lib/date';
 import { textStats } from '@/lib/text';
 
 /** 1차 대상 (이 순서로 작업) */
-const TARGETS = ['pdf/merge', 'pdf/split', 'image/heic', 'calc/salary', 'date/age', 'text/count', 'image/convert', 'pdf/to-image', 'pdf/image-to-pdf', 'date/calculator', 'calc/year-end-tax'];
-const CALCULATORS = ['calc/salary', 'date/age', 'date/calculator', 'calc/year-end-tax'];
+const TARGETS = ['pdf/merge', 'pdf/split', 'image/heic', 'calc/salary', 'date/age', 'text/count', 'image/convert', 'pdf/to-image', 'pdf/image-to-pdf', 'date/calculator', 'calc/year-end-tax', 'dev/subnet'];
+const CALCULATORS = ['calc/salary', 'date/age', 'date/calculator', 'calc/year-end-tax', 'dev/subnet'];
 const MIN_CHARS = 600;
 
 const all = (k: string) => {
@@ -24,7 +25,7 @@ const all = (k: string) => {
 };
 
 describe('본문 구성', () => {
-  it('대상 11쪽 모두 본문이 있고, 사용 가능한 도구에만 있다', () => {
+  it('대상 12쪽 모두 본문이 있고, 사용 가능한 도구에만 있다', () => {
     for (const k of TARGETS) expect(toolContent[k], k).toBeDefined();
     const ready = new Set(readyTools.map(toolKey));
     for (const k of Object.keys(toolContent)) expect(ready.has(k), k).toBe(true);
@@ -97,6 +98,25 @@ describe('본문 예시 숫자 = 실제 계산 결과', () => {
     // 화면과 본문 모두 참고용 안내
     expect(text).toContain('참고용 추정치이며 실제 금액은 회사 연말정산 결과와 다를 수 있어요');
     expect(readFileSync('src/features/calc/YearEndTaxCalculator.tsx', 'utf8')).toContain('참고용 추정치이며 실제 금액은 회사 연말정산 결과와 다를 수 있어요');
+  });
+
+  it('IP 서브넷: 192.168.10.77/26, 범위 → CIDR, /24 주소 수, 마스크', () => {
+    const text = all('dev/subnet');
+    const b = parseBlock('192.168.10.77/26');
+    if (b.error !== undefined) throw new Error(b.error);
+    const r = subnetInfo(b.v, b.addr, b.prefix);
+    expect([formatIPv4(r.network), formatIPv4(r.last), formatIPv4(r.firstHost), formatIPv4(r.lastHost), r.usable, r.offset]).toEqual(['192.168.10.64', '192.168.10.127', '192.168.10.65', '192.168.10.126', 62n, 13n]);
+    for (const x of ['네트워크 주소 192.168.10.64', '브로드캐스트 주소 192.168.10.127', '192.168.10.65 ~ 192.168.10.126의 62개', '13번째 주소(0부터)', "192.168.10.64/255.255.255.192"]) expect(text).toContain(x);
+    const cidrs = rangeToCidrs({ v: 4, start: 0x0a000005n, end: 0x0a000014n }).map((c) => cidrText(4, c));
+    expect(text).toContain(`${cidrs.slice(0, -1).join(', ')}, ${cidrs[cidrs.length - 1]}의 ${cidrs.length}개`);
+    const s24 = parseBlock('10.0.0.0/24');
+    if (s24.error !== undefined) throw new Error(s24.error);
+    const i24 = subnetInfo(s24.v, s24.addr, s24.prefix);
+    expect([i24.total, i24.usable, awsUsable(i24)]).toEqual([256n, 254n, 251n]);
+    for (const x of ['전체 256개', '254개', '251개']) expect(text).toContain(x);
+    expect([netmaskOf(26), wildcardOf(24)]).toEqual(['255.255.255.192', '0.0.0.255']);
+    expect(text).toContain('/26이에요');
+    expect(text).toContain('0.0.0.255');
   });
 
   it('만 나이: 2000-12-25생, 2026-12-08 기준 / 2월 29일생', () => {
