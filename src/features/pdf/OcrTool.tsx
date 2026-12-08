@@ -309,7 +309,7 @@ export default function OcrTool() {
           </div>
         )}
         {error && <div className="alert error">{error}</div>}
-        <p className="small muted" style={{ margin: 0 }}>처음 한 번은 OCR 엔진과 언어 데이터(한국어+영어 약 8MB)를 받아요. 그다음부터는 브라우저에 저장돼서 바로 시작해요. 파일은 서버로 보내지 않아요.</p>
+        <p className="small muted" style={{ margin: 0 }}>처음 한 번은 OCR 엔진과 언어 데이터(한국어+영어 약 6MB, 한국어만 약 3MB)를 받아요. 그다음부터는 브라우저에 저장돼서 바로 시작해요. 파일은 서버로 보내지 않아요.</p>
       </section>
 
       {results.length > 0 && (
