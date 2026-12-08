@@ -1,0 +1,13 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import UuidTool from '@/features/dev/UuidTool';
+import { getTool } from '@/tools/registry';
+---
+
+<ToolLayout tool={getTool('dev', 'uuid')}>
+  <UuidTool client:load />
+  <Fragment slot="help">
+    <p>DB 기본키로 쓸 거라면 v7이나 ULID를 권해요. 앞부분이 시각이라 새 값이 항상 인덱스 끝에 붙어서, 무작위인 v4보다 B-Tree 페이지 분할과 랜덤 I/O가 적어요. MySQL에서는 <code>BINARY(16)</code>으로 저장하면 문자열(36바이트)보다 작고 빨라요.</p>
+    <p>v5·v3은 같은 네임스페이스와 이름이면 언제 어디서 만들어도 같은 값이 나와서, 외부 키를 고정 ID로 바꿀 때 좋아요. 분석 칸에 붙여 넣으면 버전, 안에 들어 있는 시각(v1·v6·v7·ULID), MySQL·Oracle·SQL Server에서 쓰는 표기를 보여 줘요. 모든 값은 브라우저의 암호학적 난수(crypto)로 만들어요.</p>
+  </Fragment>
+</ToolLayout>

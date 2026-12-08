@@ -9,7 +9,6 @@
 |---|---|---|
 | PDF | 비밀번호 걸기/풀기 | `qpdf-wasm` 검토 (pdf-lib는 암호화 미지원) |
 | 이미지 | 자르기, EXIF 제거 | canvas로 다시 그리면 EXIF는 자동으로 빠짐 |
-| 개발자 | UUID | `crypto.randomUUID()`, v7(시간순) |
 
 ## 2단계: 서버가 필요한 것
 
