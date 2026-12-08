@@ -7,6 +7,8 @@ dist/
 public/pdfjs/
 # scripts/copy-ocr-assets.mjs가 복사해 오는 OCR 엔진·학습 데이터
 public/ocr/
+# scripts/copy-qpdf-assets.mjs가 복사해 오는 qpdf(wasm)
+public/qpdf/
 
 # 환경 파일
 .env

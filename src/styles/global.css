@@ -378,6 +378,9 @@ a.tool-card:hover {
   text-align: center;
 }
 
+/* PDF 권한 제한 */
+.perm-box { padding: 12px 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2); gap: 10px; }
+
 /* 이미지 자르기 */
 .crop-wrap { text-align: center; background: repeating-conic-gradient(var(--surface-2) 0% 25%, transparent 0% 50%) 50% / 16px 16px; border-radius: 8px; padding: 8px; }
 .crop-stage { position: relative; display: inline-block; max-width: 100%; line-height: 0; overflow: hidden; user-select: none; -webkit-user-select: none; }

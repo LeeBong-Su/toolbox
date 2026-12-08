@@ -24,6 +24,7 @@
 | | PDF → 이미지 | `/pdf/to-image/` |
 | | 워터마크·페이지 번호 (글자·로고, 한글, 회전된 쪽 대응) | `/pdf/watermark/` |
 | | OCR 텍스트 추출 (이미지·스캔 PDF·캡처 붙여넣기, 한국어+영어) | `/pdf/ocr/` |
+| | PDF 비밀번호 걸기·풀기 (AES-256, 인쇄·복사 제한) | `/pdf/password/` |
 | 이미지 | 이미지 변환·압축 (리사이즈, WebP/JPG/PNG) | `/image/convert/` |
 | | TIFF → PNG·JPG·WebP | `/image/tiff-to-image/` |
 | | HEIC → JPG·PNG·WebP (아이폰 사진, 여러 장) | `/image/heic/` |
@@ -62,6 +63,7 @@
 - [spark-md5](https://github.com/satazor/js-spark-md5): MD5 (SHA 계열은 Web Crypto)
 - [qrcode](https://github.com/soldair/node-qrcode), [jsQR](https://github.com/cozmo/jsQR): QR코드 만들기·읽기
 - [heic-to](https://github.com/hoppergee/heic-to) (libheif, LGPL-3.0): HEIC 디코딩. 수정 없이 별도 청크(워커)로만 불러온다
+- [qpdf](https://github.com/qpdf/qpdf) 12.2 (Apache-2.0) WebAssembly 빌드 [@neslinesli93/qpdf-wasm](https://github.com/neslinesli93/qpdf-wasm) (ISC): PDF 암호화·해제. 빌드 때 `public/qpdf/`로 복사해 웹 워커에서 불러온다 (`scripts/copy-qpdf-assets.mjs`)
 - [exifr](https://github.com/MikeKovarik/exifr) (MIT): EXIF 태그 해석 (보기용). 지우기는 직접 구현(`src/lib/imageMeta.ts`, JPEG 세그먼트·PNG·WebP 청크 단위 무손실)
 - [uuid](https://github.com/uuidjs/uuid) (MIT): UUID 생성
 - [@pdf-lib/fontkit](https://github.com/Hopding/fontkit): PDF에 한글 글꼴 넣기 (쓴 글자만 서브셋)
