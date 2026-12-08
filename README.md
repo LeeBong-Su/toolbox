@@ -29,6 +29,7 @@
 | | HEIC → JPG·PNG·WebP (아이폰 사진, 여러 장) | `/image/heic/` |
 | | QR코드 만들기·읽기 (URL·Wi-Fi·연락처, PNG·SVG) | `/image/qr/` |
 | | 사진 정보(EXIF) 보기·지우기 (GPS·기종·일련번호, 무손실) | `/image/exif/` |
+| | 이미지 자르기·회전 (비율·증명사진, 90도 회전·뒤집기) | `/image/crop/` |
 | 텍스트 | 글자 수 세기 (공백 포함·제외, 바이트) | `/text/count/` |
 | | 텍스트 비교 (줄·단어·글자, 좌우 나란히) | `/text/diff/` |
 | | 한영 오타 변환 (두벌식) | `/text/ko-en/` |

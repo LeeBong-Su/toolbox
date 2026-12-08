@@ -378,6 +378,21 @@ a.tool-card:hover {
   text-align: center;
 }
 
+/* 이미지 자르기 */
+.crop-wrap { text-align: center; background: repeating-conic-gradient(var(--surface-2) 0% 25%, transparent 0% 50%) 50% / 16px 16px; border-radius: 8px; padding: 8px; }
+.crop-stage { position: relative; display: inline-block; max-width: 100%; line-height: 0; overflow: hidden; user-select: none; -webkit-user-select: none; }
+.crop-stage canvas { display: block; max-width: 100%; max-height: 70vh; width: auto; height: auto; }
+.crop-box { position: absolute; box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.55); outline: 1px solid rgba(255, 255, 255, 0.9); cursor: move; touch-action: none;
+  background-image: linear-gradient(to right, transparent calc(33.33% - 0.5px), rgba(255,255,255,.45) calc(33.33% - 0.5px), rgba(255,255,255,.45) calc(33.33% + 0.5px), transparent calc(33.33% + 0.5px), transparent calc(66.66% - 0.5px), rgba(255,255,255,.45) calc(66.66% - 0.5px), rgba(255,255,255,.45) calc(66.66% + 0.5px), transparent calc(66.66% + 0.5px)),
+    linear-gradient(to bottom, transparent calc(33.33% - 0.5px), rgba(255,255,255,.45) calc(33.33% - 0.5px), rgba(255,255,255,.45) calc(33.33% + 0.5px), transparent calc(33.33% + 0.5px), transparent calc(66.66% - 0.5px), rgba(255,255,255,.45) calc(66.66% - 0.5px), rgba(255,255,255,.45) calc(66.66% + 0.5px), transparent calc(66.66% + 0.5px)); }
+.crop-box:focus-visible { outline: 2px solid var(--primary); }
+.crop-size { position: absolute; left: 4px; top: 4px; padding: 2px 6px; border-radius: 4px; background: rgba(0, 0, 0, 0.6); color: #fff; font: 12px/1.4 var(--mono); pointer-events: none; white-space: nowrap; }
+.crop-h { position: absolute; width: 12px; height: 12px; background: #fff; border: 1px solid rgba(0, 0, 0, 0.6); border-radius: 2px; transform: translate(-50%, -50%); touch-action: none; }
+.crop-h::after { content: ''; position: absolute; inset: -10px; } /* 손가락으로 잡기 쉽게 */
+.crop-h-nw { left: 0; top: 0; cursor: nwse-resize; } .crop-h-n { left: 50%; top: 0; cursor: ns-resize; } .crop-h-ne { left: 100%; top: 0; cursor: nesw-resize; }
+.crop-h-e { left: 100%; top: 50%; cursor: ew-resize; } .crop-h-se { left: 100%; top: 100%; cursor: nwse-resize; } .crop-h-s { left: 50%; top: 100%; cursor: ns-resize; }
+.crop-h-sw { left: 0; top: 100%; cursor: nesw-resize; } .crop-h-w { left: 0; top: 50%; cursor: ew-resize; }
+
 /* EXIF: 펼친 상세는 항목 아래 전체 폭 */
 .exif-item { flex-wrap: wrap; }
 .exif-item .exif-detail { flex: 1 1 100%; min-width: 0; padding: 4px 2px 2px; }

@@ -1,0 +1,14 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import ImageCrop from '@/features/image/ImageCrop';
+import { getTool } from '@/tools/registry';
+---
+
+<ToolLayout tool={getTool('image', 'crop')}>
+  <ImageCrop client:load />
+  <Fragment slot="help">
+    <p>상자 안을 끌면 위치가, 모서리·변의 흰 점을 끌면 크기가 바뀌어요. 상자를 누른 뒤 방향키로 1px씩(Shift를 누르면 10px씩) 옮길 수도 있고, 아래 숫자 칸에 픽셀 값을 직접 넣어도 돼요.</p>
+    <p>여권·증명사진(3.5×4.5cm)과 반명함(3×4cm)을 고르면 비율이 고정되고, 출력 크기가 300dpi 기준 추천 픽셀(413×531, 354×472)로 맞춰져요. 정부24·여권 온라인 신청처럼 픽셀 크기를 따로 정한 곳이면 출력 가로 칸에 그 값을 넣으세요.</p>
+    <p>휴대폰 사진은 기울어진 방향(EXIF)을 반영해서 바로 선 상태로 열어요. 이미지는 브라우저 안에서만 처리돼요.</p>
+  </Fragment>
+</ToolLayout>

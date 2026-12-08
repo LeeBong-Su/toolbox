@@ -65,6 +65,7 @@ export const tools: Tool[] = [
   { slug: 'convert', category: 'image', name: '이미지 변환·압축', description: '크기 조절, 화질 압축, JPG·PNG·WebP 변환', keywords: ['resize', 'compress', 'webp', '리사이즈', '용량'], status: 'ready', fileBased: true },
   { slug: 'tiff-to-image', category: 'image', name: 'TIFF → PNG·JPG', description: 'TIFF 각 쪽을 PNG·JPG·WebP 이미지로', keywords: ['tiff', 'tif', 'tiff to png', 'tiff to jpg', '팩스', '스캔'], status: 'ready', fileBased: true },
   { slug: 'heic', category: 'image', name: 'HEIC → JPG', description: '아이폰 사진(HEIC)을 JPG·PNG·WebP로, 여러 장 한 번에', keywords: ['heic', 'heif', 'iphone', '아이폰', '아이폰 사진', 'jpg 변환', '사진 변환'], status: 'ready', fileBased: true },
+  { slug: 'crop', category: 'image', name: '이미지 자르기·회전', description: '원하는 비율로 자르기, 90도 회전·뒤집기, 증명사진 크기', keywords: ['crop', '자르기', '크롭', '회전', 'rotate', '뒤집기', 'flip', '증명사진', '여권사진', '반명함', '정사각형'], status: 'ready', fileBased: true },
   { slug: 'exif', category: 'image', name: '사진 정보(EXIF) 지우기', description: '촬영 위치(GPS)·기종·시각 확인하고 화질 손실 없이 지우기', keywords: ['exif', 'gps', '위치 정보', '위치 제거', '메타데이터', 'metadata', '개인정보', '촬영 정보', 'exif 제거', 'exif 보기'], status: 'ready', fileBased: true },
   { slug: 'qr', category: 'image', name: 'QR코드 만들기·읽기', description: 'URL·Wi-Fi·연락처 QR 만들기(PNG·SVG), 이미지에서 QR 읽기', keywords: ['qr', 'qrcode', '큐알', '큐알코드', 'wifi', '와이파이', 'vcard', '명함', 'qr 스캔'], status: 'ready' },
 
