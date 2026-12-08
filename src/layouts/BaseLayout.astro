@@ -27,6 +27,7 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : un
     <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
     {canonical && <link rel="canonical" href={canonical} />}
+    <meta name="naver-site-verification" content="3a9a7e5f18175843c9561793c1353f9ad1cfe91b" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
