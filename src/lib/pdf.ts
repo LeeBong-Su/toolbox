@@ -1,6 +1,6 @@
 // PDF 편집 (pdf-lib). 브라우저에서 동적 import로 불러 쓴다.
 import { zlibSync } from 'fflate';
-import { PDFDocument, concatTransformationMatrix, drawObject, popGraphicsState, pushGraphicsState, type PDFPage } from 'pdf-lib';
+import { PDFDocument, concatTransformationMatrix, degrees, drawObject, popGraphicsState, pushGraphicsState, type PDFPage } from 'pdf-lib';
 import type { RawImage } from './raster';
 
 export class PdfError extends Error {}
@@ -50,6 +50,13 @@ export interface ImageForPdf {
   kind: 'jpg' | 'png';
   /** 이미지 해상도. 'image' 크기 모드에서 실제 크기를 정한다 (없으면 96dpi) */
   dpi?: number;
+  /**
+   * JPG의 EXIF 방향값 중 회전만 있는 것(3: 180°, 6: 시계 90°, 8: 반시계 90°).
+   * 휴대폰 사진은 픽셀을 눕혀 저장하고 이 값으로 세워 보이게 하는데, PDF 뷰어는 EXIF를 읽지 않아서
+   * 그대로 넣으면 옆으로 눕는다. JPG를 다시 압축하지 않고 PDF 안에서 돌려 그린다.
+   * (뒤집기가 섞인 2·4·5·7은 부르는 쪽에서 픽셀을 바로잡아 1로 넘긴다)
+   */
+  orientation?: 1 | 3 | 6 | 8;
 }
 
 export interface ImagePdfOptions {
@@ -86,8 +93,16 @@ export async function createImagePdf(opt: ImagePdfOptions) {
     async add(img: ImageForPdf) {
       const emb = img.kind === 'jpg' ? await doc.embedJpg(img.bytes) : await doc.embedPng(img.bytes);
       const ptPerPx = 72 / (img.dpi && img.dpi > 0 ? img.dpi : DEFAULT_IMAGE_DPI);
-      const { page, x, y, dw, dh } = placePage(emb.width * ptPerPx, emb.height * ptPerPx);
-      page.drawImage(emb, { x, y, width: dw, height: dh });
+      const sw = emb.width * ptPerPx;
+      const sh = emb.height * ptPerPx;
+      // 보이는 모양(세운 뒤)의 크기로 페이지를 잡는다
+      const quarter = img.orientation === 6 || img.orientation === 8;
+      const { page, x, y, dw, dh } = placePage(quarter ? sh : sw, quarter ? sw : sh);
+      // drawImage의 rotate는 (x, y)를 축으로 반시계 방향. 저장된 그림(가로 dh × 세로 dw)을 돌려 칸에 맞춘다
+      if (img.orientation === 6) page.drawImage(emb, { x, y: y + dh, width: dh, height: dw, rotate: degrees(-90) });
+      else if (img.orientation === 8) page.drawImage(emb, { x: x + dw, y, width: dh, height: dw, rotate: degrees(90) });
+      else if (img.orientation === 3) page.drawImage(emb, { x: x + dw, y: y + dh, width: dw, height: dh, rotate: degrees(180) });
+      else page.drawImage(emb, { x, y, width: dw, height: dh });
     },
     /**
      * 원시 픽셀로 한 쪽 추가 (무손실). PNG로 인코딩했다가 다시 푸는 과정을 건너뛰어서 빠르다.
