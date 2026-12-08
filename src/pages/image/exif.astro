@@ -1,0 +1,14 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import ExifTool from '@/features/image/ExifTool';
+import { getTool } from '@/tools/registry';
+---
+
+<ToolLayout tool={getTool('image', 'exif')}>
+  <ExifTool client:load />
+  <Fragment slot="help">
+    <p>스마트폰 사진에는 찍은 위치(GPS), 기종, 촬영 시각, 때로는 기기 일련번호까지 들어 있어요. 중고 거래나 블로그에 사진을 올리기 전에 여기서 확인하고 지우면 집 위치 같은 정보가 새지 않아요.</p>
+    <p>사진을 다시 압축하지 않고 정보가 담긴 부분만 잘라 내서 화질이 그대로예요. 색 프로파일(ICC)은 지우면 색이 달라질 수 있어서 남겨요. '방향 정보는 남기기'를 켜 두면 회전 정보 하나만 남겨서 사진이 옆으로 눕지 않아요.</p>
+    <p>카카오톡·인스타그램처럼 서버에서 다시 압축하는 서비스는 대부분 자체적으로 위치를 지우지만, 원본 파일로 보내기·메일 첨부·클라우드 공유는 정보가 그대로 남아요.</p>
+  </Fragment>
+</ToolLayout>

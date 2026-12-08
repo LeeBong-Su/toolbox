@@ -378,6 +378,10 @@ a.tool-card:hover {
   text-align: center;
 }
 
+/* EXIF: 펼친 상세는 항목 아래 전체 폭 */
+.exif-item { flex-wrap: wrap; }
+.exif-item .exif-detail { flex: 1 1 100%; min-width: 0; padding: 4px 2px 2px; }
+
 /* OCR 결과 */
 .ocr-text { min-height: 420px; resize: vertical; white-space: pre-wrap; line-height: 1.6; }
 .ocr-preview { position: relative; max-height: 560px; overflow: auto; border: 1px solid var(--border); border-radius: 8px; background: #fff; }
@@ -613,5 +617,6 @@ kbd {
   .palette-trigger .label-text { display: none; }
   .hero h1 { font-size: 24px; }
   .kv { grid-template-columns: 1fr auto; }
+  .kv.kv-2 { grid-template-columns: minmax(0, 1fr); }
   .kv dt { grid-column: 1 / -1; margin-top: 6px; }
 }

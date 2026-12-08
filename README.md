@@ -28,6 +28,7 @@
 | | TIFF → PNG·JPG·WebP | `/image/tiff-to-image/` |
 | | HEIC → JPG·PNG·WebP (아이폰 사진, 여러 장) | `/image/heic/` |
 | | QR코드 만들기·읽기 (URL·Wi-Fi·연락처, PNG·SVG) | `/image/qr/` |
+| | 사진 정보(EXIF) 보기·지우기 (GPS·기종·일련번호, 무손실) | `/image/exif/` |
 | 텍스트 | 글자 수 세기 (공백 포함·제외, 바이트) | `/text/count/` |
 | | 텍스트 비교 (줄·단어·글자, 좌우 나란히) | `/text/diff/` |
 | | 한영 오타 변환 (두벌식) | `/text/ko-en/` |
@@ -60,6 +61,8 @@
 - [spark-md5](https://github.com/satazor/js-spark-md5): MD5 (SHA 계열은 Web Crypto)
 - [qrcode](https://github.com/soldair/node-qrcode), [jsQR](https://github.com/cozmo/jsQR): QR코드 만들기·읽기
 - [heic-to](https://github.com/hoppergee/heic-to) (libheif, LGPL-3.0): HEIC 디코딩. 수정 없이 별도 청크(워커)로만 불러온다
+- [exifr](https://github.com/MikeKovarik/exifr) (MIT): EXIF 태그 해석 (보기용). 지우기는 직접 구현(`src/lib/imageMeta.ts`, JPEG 세그먼트·PNG·WebP 청크 단위 무손실)
+- [uuid](https://github.com/uuidjs/uuid) (MIT): UUID 생성
 - [@pdf-lib/fontkit](https://github.com/Hopding/fontkit): PDF에 한글 글꼴 넣기 (쓴 글자만 서브셋)
 - [tesseract.js](https://github.com/naptha/tesseract.js) (Apache-2.0): OCR. 엔진(wasm)·워커·학습 데이터(`@tesseract.js-data/kor`·`eng`, tessdata_best_int, Apache-2.0)를 빌드 때 `public/ocr/`로 복사해서 CDN 없이 같은 사이트에서 받는다 (`scripts/copy-ocr-assets.mjs`)
 - 글꼴 `public/fonts/ToolboxKR-SemiBold.woff`: [Pretendard](https://github.com/orioncactus/pretendard) 1.3.9 SemiBold(TTF)를 한글 11,172자·라틴·기호만 남겨 줄인 것. SIL OFL 1.1의 예약 글꼴 이름 조건에 따라 이름을 바꿨다 (`public/fonts/OFL.txt`)
