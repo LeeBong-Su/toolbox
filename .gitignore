@@ -22,3 +22,6 @@ Thumbs.db
 !.vscode/extensions.json
 .idea/
 *.log
+
+# wrangler 로컬 캐시
+.wrangler/

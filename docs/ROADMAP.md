@@ -28,5 +28,6 @@
 - [ ] 입력값을 URL 쿼리에 담아 결과 공유 (Epoch 변환기의 `?ts=`처럼 다른 도구에도 적용)
 - [ ] PWA (오프라인에서도 동작)
 - [ ] 도구별 OG 이미지
-- [ ] sitemap.xml (`@astrojs/sitemap`, SITE_URL 확정 후)
-- [ ] GitHub Actions CI (test + build) + main push 시 Pages 자동 배포. 지금은 `npm run deploy`로 수동 배포. fine-grained 토큰에 Workflows 권한이 있어야 workflow 파일을 push할 수 있음
+- [x] sitemap.xml + robots.txt (`@astrojs/sitemap`, https://toolbox.bun-s.com)
+- [ ] GitHub Actions CI (test + build) + main push 시 Cloudflare 자동 배포. 지금은 `npm run deploy`로 수동 배포. fine-grained 토큰에 Workflows 권한이 있어야 workflow 파일을 push할 수 있음
+- [ ] 구글 서치콘솔·네이버 서치어드바이저 등록, 방문자 분석 붙이기

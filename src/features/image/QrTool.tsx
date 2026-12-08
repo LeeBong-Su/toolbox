@@ -14,7 +14,7 @@ type Kind = 'text' | 'wifi' | 'contact' | 'sms' | 'mail';
 
 function MakeQr() {
   const [kind, setKind] = useState<Kind>('text');
-  const [text, setText] = useState('https://leebong-su.github.io/toolbox/');
+  const [text, setText] = useState('https://toolbox.bun-s.com/');
   const [wifi, setWifi] = useState({ ssid: '', password: '', auth: 'WPA' as WifiAuth, hidden: false });
   const [contact, setContact] = useState({ name: '', org: '', title: '', tel: '', email: '', url: '' });
   const [sms, setSms] = useState({ tel: '', body: '' });

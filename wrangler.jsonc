@@ -1,0 +1,15 @@
+// Cloudflare Workers 정적 배포 설정 (npm run deploy)
+// - dist/를 정적 파일로만 올린다. Worker 스크립트가 없어서 요청 비용이 들지 않는다
+// - toolbox.bun-s.com에 Custom Domain으로 붙는다 (DNS 기록·인증서는 Cloudflare가 자동 생성)
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "toolbox",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  },
+  "routes": [{ "pattern": "toolbox.bun-s.com", "custom_domain": true }],
+  "workers_dev": false
+}
