@@ -630,6 +630,20 @@ kbd {
   .site-header .container { justify-content: space-between; }
 }
 
+/* ── 도구 본문 (사용법·자주 묻는 질문 등, src/tools/content.ts) ── */
+/* 도구 UI와 본문 사이 여백. 나중에 광고를 넣을 자리라 높이를 비워 둔다 */
+.tool-content-gap { height: 56px; }
+.tool-content { max-width: 760px; line-height: 1.75; }
+.tool-content section + section { margin-top: 32px; }
+.tool-content h2 { font-size: 19px; margin: 0 0 10px; }
+.tool-content ol,
+.tool-content ul { margin: 0; padding-left: 1.4em; }
+.tool-content li + li { margin-top: 6px; }
+.tool-content .faq-item + .faq-item { margin-top: 16px; }
+.tool-content .faq h3 { font-size: 15.5px; margin: 0 0 2px; }
+.tool-content .faq h3::before { content: 'Q. '; color: var(--primary); }
+.tool-content .faq p { margin: 0; color: var(--text-muted); }
+
 @media (max-width: 720px) {
   .palette-trigger { min-width: 0; }
   .palette-trigger .label-text { display: none; }

@@ -6,7 +6,4 @@ import { getTool } from '@/tools/registry';
 
 <ToolLayout tool={getTool('date', 'calculator')}>
   <DateCalculator client:load />
-  <Fragment slot="help">
-    <p>더하기·빼기는 초·분·시간·일·주·개월·년 단위를 지원해요. 초·분·시간은 자정을 넘으면 날짜도 넘어가요. 월 단위 계산은 말일을 보정해요. 1월 31일에서 1개월 뒤는 2월 28일(윤년이면 29일)이에요. '시작일도 1일로 세기'를 켜면 사귄 날·근속 일수처럼 첫날을 1일째로 셉니다.</p>
-  </Fragment>
 </ToolLayout>

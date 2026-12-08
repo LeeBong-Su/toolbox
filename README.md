@@ -158,6 +158,7 @@ npm run deploy   # SITE_URL=https://toolbox.bun-s.com 으로 빌드 → wrangler
 - `toolbox.bun-s.com`은 Custom Domain이라 DNS 기록과 인증서를 Cloudflare가 알아서 만들어요.
 - SITE_URL을 넣고 빌드하면 canonical, `sitemap-index.xml`, `robots.txt`의 Sitemap 줄이 같이 생겨요.
 - 검색 결과에 보이는 제목·설명은 `src/tools/seo.ts`에 있어요. 화면의 도구 이름·짧은 설명(registry)과 따로 관리해요.
+- 도구 아래 본문(사용법·이런 점이 달라요·계산 기준·주의할 점·자주 묻는 질문)은 `src/tools/content.ts`에 있고 `ToolLayout`이 빌드 때 HTML로 그려요. 예시 숫자는 `tests/content.test.ts`가 실제 계산 함수로 다시 확인해요.
 - 공유 미리보기 이미지(og:image)는 빌드 때 `src/pages/og/[...path].png.ts`가 쪽마다 만들어요(satori + resvg, 글꼴은 `public/fonts/ToolboxKR-SemiBold.woff`).
 - main에 push한다고 자동으로 배포되지는 않아요.
 

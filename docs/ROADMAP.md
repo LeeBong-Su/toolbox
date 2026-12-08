@@ -29,7 +29,7 @@
 - [ ] PWA (오프라인에서도 동작)
 - [x] 도구별 OG 이미지 (빌드 때 `src/og/`가 쪽마다 1200×630 PNG 생성, `/og/<분류>/<slug>.png`)
 - [x] 검색용 제목·설명 (`src/tools/seo.ts`), 구조화 데이터 (WebApplication·BreadcrumbList·CollectionPage·WebSite)
-- [ ] 도구별 본문: 사용법·자주 묻는 질문·주의사항 (많이 찾는 도구부터. 구글 FAQ 리치 결과는 2026-05-07에 없어져서 FAQPage 마크업은 넣지 않음)
+- [ ] 도구별 본문: 사용법·자주 묻는 질문·주의사항 (`src/tools/content.ts`). 1차 10개 완료(PDF 합치기·나누기, HEIC→JPG, 연봉 실수령액, 만 나이, 글자 수 세기, 이미지 변환·압축, PDF→이미지, 이미지→PDF, 날짜 계산기). 나머지 도구도 같은 형식으로. 구글 FAQ 리치 결과는 2026-05-07에 없어져서 FAQPage 마크업은 넣지 않음
 - [x] sitemap.xml + robots.txt (`@astrojs/sitemap`, https://toolbox.bun-s.com)
 - [ ] GitHub Actions CI (test + build) + main push 시 Cloudflare 자동 배포. 지금은 `npm run deploy`로 수동 배포. fine-grained 토큰에 Workflows 권한이 있어야 workflow 파일을 push할 수 있음
 - [ ] 구글 서치콘솔·네이버 서치어드바이저 등록, 방문자 분석 붙이기

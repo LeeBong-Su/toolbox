@@ -8,6 +8,7 @@ import { appCategoryOf, getToolSeo } from '@/tools/seo';
 import { site } from '@/config/site';
 import { ogImagePath } from '@/og/pages';
 import { breadcrumbLd, webApplicationLd } from '@/lib/structuredData';
+import { getToolContent, inlineHtml } from '@/tools/content';
 
 interface Props {
   tool: Tool;
@@ -19,6 +20,8 @@ const related = tools.filter((t) => t.category === tool.category && t.slug !== t
 
 // 검색용 제목·설명과 구조화 데이터 (화면의 h1·설명은 registry 그대로)
 const seo = getToolSeo(tool);
+// 도구 아래 본문 (사용법·자주 묻는 질문 등). 빌드 때 HTML로 나간다
+const content = getToolContent(tool);
 const abs = (p: string) => new URL(p, Astro.site ?? Astro.url).href;
 const ogImage = ogImagePath.tool(tool);
 const jsonLd = [
@@ -52,6 +55,42 @@ const jsonLd = [
   {tool.fileBased && <p class="privacy-note">🔒 파일은 서버로 전송되지 않고 이 브라우저 안에서만 처리돼요</p>}
 
   <slot />
+
+  {content && (
+    <>
+      <!-- 도구 UI(다운로드 버튼 등)와 본문 사이 여백. 나중에 광고를 넣을 자리 -->
+      <div class="tool-content-gap" data-ad-slot="after-tool" aria-hidden="true"></div>
+      <article class="tool-content">
+        <section>
+          <h2>{tool.name} 사용법</h2>
+          <ol>{content.howTo.map((s) => <li set:html={inlineHtml(s)} />)}</ol>
+        </section>
+        <section>
+          <h2>이런 점이 달라요</h2>
+          <ul>{content.features.map((s) => <li set:html={inlineHtml(s)} />)}</ul>
+        </section>
+        {content.basis && (
+          <section>
+            <h2>계산 기준과 출처</h2>
+            <ul>{content.basis.map((s) => <li set:html={inlineHtml(s)} />)}</ul>
+          </section>
+        )}
+        <section>
+          <h2>주의할 점과 제한</h2>
+          <ul>{content.cautions.map((s) => <li set:html={inlineHtml(s)} />)}</ul>
+        </section>
+        <section class="faq">
+          <h2>자주 묻는 질문</h2>
+          {content.faq.map((f) => (
+            <div class="faq-item">
+              <h3>{f.q}</h3>
+              <p set:html={inlineHtml(f.a)} />
+            </div>
+          ))}
+        </section>
+      </article>
+    </>
+  )}
 
   <!-- 도구별 설명(선택). 페이지에서 slot="help"로 넣는다 -->
   {Astro.slots.has('help') && (

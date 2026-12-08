@@ -6,9 +6,4 @@ import { getTool } from '@/tools/registry';
 
 <ToolLayout tool={getTool('image', 'heic')}>
   <HeicConvert client:load />
-  <Fragment slot="help">
-    <p>아이폰은 사진을 HEIC로 저장하는데, 윈도·크롬·관공서 사이트 상당수가 이 형식을 못 열어요. 여기서 JPG로 바꾸면 어디서나 열려요. 사진의 회전 방향은 그대로 유지돼요.</p>
-    <p>변환은 브라우저 안에서 해요(libheif). 사진을 서버로 보내지 않고, 처음 변환할 때 변환기(약 3MB)를 한 번 내려받아요. 결과 파일엔 촬영 위치(GPS)·기기 정보가 남지 않아서 그대로 공유해도 돼요.</p>
-    <p>여러 장이 들어 있는 HEIC(연속 촬영 등)는 대표 사진 한 장만 바꿔요. 확장자는 .heic인데 속은 JPG인 파일도 알아서 처리해요.</p>
-  </Fragment>
 </ToolLayout>
