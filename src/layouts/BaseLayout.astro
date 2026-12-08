@@ -5,17 +5,39 @@ import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
 import { site } from '@/config/site';
 import { withBase, type CategoryId } from '@/tools/registry';
+import { homeSeo } from '@/tools/seo';
+import { ogImagePath } from '@/og/pages';
+import { serializeJsonLd, type JsonLd } from '@/lib/structuredData';
 
 interface Props {
+  /** 검색용 제목. 뒤에 ' | Toolbox'가 붙는다. 없으면 홈 제목(seo.ts homeSeo) */
   title?: string;
+  /** meta description. 없으면 홈 설명 */
   description?: string;
+  /** 공유 미리보기 이미지 (base 제외 경로, 예: '/og/pdf/merge.png') */
+  ogImage?: string;
+  ogImageAlt?: string;
+  /** 구조화 데이터 (src/lib/structuredData.ts) */
+  jsonLd?: JsonLd[];
+  /** 검색 결과에서 뺄 페이지 (404) */
+  noindex?: boolean;
   activeCategory?: CategoryId;
 }
 
-const { title, description = site.description, activeCategory } = Astro.props;
-const fullTitle = title ? `${title} | ${site.name}` : `${site.name} - ${site.tagline}`;
-// SITE_URL을 넣고 빌드하면 canonical이 생긴다
+const {
+  title,
+  description = homeSeo.description,
+  ogImage = ogImagePath.home,
+  ogImageAlt,
+  jsonLd = [],
+  noindex = false,
+  activeCategory,
+} = Astro.props;
+const fullTitle = title ? `${title} | ${site.name}` : homeSeo.title;
+// SITE_URL을 넣고 빌드하면 canonical·og:url이 생긴다
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+// og:image는 절대 주소여야 카카오톡·페이스북이 읽는다 (SITE_URL 없는 로컬 빌드는 미리보기 서버 주소)
+const ogImageUrl = new URL(withBase(ogImage), Astro.site ?? Astro.url).href;
 ---
 
 <!doctype html>
@@ -26,12 +48,27 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : un
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
-    {canonical && <link rel="canonical" href={canonical} />}
+    {canonical && !noindex && <link rel="canonical" href={canonical} />}
+    {noindex && <meta name="robots" content="noindex" />}
     <meta name="naver-site-verification" content="3a9a7e5f18175843c9561793c1353f9ad1cfe91b" />
+    <!-- 공유 미리보기 (카카오톡·페이스북·네이버 등은 og:*, X는 twitter:*를 읽는다) -->
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:locale" content="ko_KR" />
+    {canonical && <meta property="og:url" content={canonical} />}
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogImageAlt ?? fullTitle} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
     <meta name="theme-color" content="#4f46e5" />
+    {jsonLd.length > 0 && <script is:inline type="application/ld+json" set:html={serializeJsonLd(jsonLd.length === 1 ? jsonLd[0] : jsonLd)} />}
     <script is:inline>
       // 화면이 그려지기 전에 테마를 정해서 깜빡임을 막는다
       (function () {

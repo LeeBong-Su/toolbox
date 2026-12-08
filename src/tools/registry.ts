@@ -1,9 +1,11 @@
 // 도구 목록의 단일 소스.
-// 홈 화면, 카테고리 페이지, Ctrl+K 검색, 페이지 <title>이 전부 여기서 나온다.
+// 홈 화면, 카테고리 페이지, Ctrl+K 검색, 공유 미리보기 이미지(src/og)가 전부 여기서 나온다.
+// 검색 결과에 보이는 <title>·meta description은 src/tools/seo.ts에 따로 둔다 (브라우저 번들에 안 들어가게).
 // 새 도구 추가 순서:
 //   1) 아래 tools 배열에 항목 추가 (status: 'ready')
 //   2) src/features/<카테고리>/에 React 컴포넌트 작성
 //   3) src/pages/<카테고리>/<slug>.astro 페이지 생성 (기존 페이지 복사)
+//   4) src/tools/seo.ts의 toolSeo에 검색용 제목·설명 추가 (빠지면 tests/seo.test.ts가 실패)
 
 import { withBase } from '@/lib/base';
 

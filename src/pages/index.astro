@@ -3,7 +3,19 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import ToolCard from '@/components/ToolCard.astro';
 import HomeShortcuts from '@/components/HomeShortcuts';
 import { site } from '@/config/site';
-import { categories, categoryPath, getCategory, readyTools, toolKey, toolPath, tools } from '@/tools/registry';
+import { categories, categoryPath, getCategory, readyTools, toolKey, toolPath, tools, withBase } from '@/tools/registry';
+import { homeSeo } from '@/tools/seo';
+import { websiteLd } from '@/lib/structuredData';
+
+// 검색 결과의 사이트 이름 표시용 (제목·설명은 BaseLayout 기본값 = homeSeo)
+const jsonLd = [
+  websiteLd({
+    name: site.name,
+    alternateName: ['툴박스'],
+    url: new URL(withBase('/'), Astro.site ?? Astro.url).href,
+    description: homeSeo.description,
+  }),
+];
 
 const shortcutItems = readyTools.map((t) => ({
   key: toolKey(t),
@@ -15,7 +27,7 @@ const shortcutItems = readyTools.map((t) => ({
 }));
 ---
 
-<BaseLayout>
+<BaseLayout jsonLd={jsonLd}>
   <section class="hero">
     <h1>{site.tagline}</h1>
     <p>{site.description}</p>

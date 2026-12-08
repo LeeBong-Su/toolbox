@@ -3,7 +3,11 @@
 import BaseLayout from './BaseLayout.astro';
 import ToolActions from '@/components/ToolActions';
 import ToolCard from '@/components/ToolCard.astro';
-import { categoryPath, getCategory, toolKey, tools, withBase, type Tool } from '@/tools/registry';
+import { categoryPath, getCategory, toolKey, toolPath, tools, withBase, type Tool } from '@/tools/registry';
+import { appCategoryOf, getToolSeo } from '@/tools/seo';
+import { site } from '@/config/site';
+import { ogImagePath } from '@/og/pages';
+import { breadcrumbLd, webApplicationLd } from '@/lib/structuredData';
 
 interface Props {
   tool: Tool;
@@ -12,9 +16,29 @@ interface Props {
 const { tool } = Astro.props;
 const cat = getCategory(tool.category);
 const related = tools.filter((t) => t.category === tool.category && t.slug !== tool.slug && t.status === 'ready');
+
+// 검색용 제목·설명과 구조화 데이터 (화면의 h1·설명은 registry 그대로)
+const seo = getToolSeo(tool);
+const abs = (p: string) => new URL(p, Astro.site ?? Astro.url).href;
+const ogImage = ogImagePath.tool(tool);
+const jsonLd = [
+  webApplicationLd({
+    name: tool.name,
+    url: abs(toolPath(tool)),
+    description: seo.description,
+    applicationCategory: appCategoryOf(tool),
+    image: abs(withBase(ogImage)),
+    site: { name: site.name, url: abs(withBase('/')) },
+  }),
+  breadcrumbLd([
+    { name: '홈', url: abs(withBase('/')) },
+    { name: cat.name, url: abs(categoryPath(cat.id)) },
+    { name: tool.name, url: abs(toolPath(tool)) },
+  ]),
+];
 ---
 
-<BaseLayout title={tool.name} description={tool.description} activeCategory={tool.category}>
+<BaseLayout title={seo.title} description={seo.description} ogImage={ogImage} ogImageAlt={`${tool.name} - ${tool.description}`} jsonLd={jsonLd} activeCategory={tool.category}>
   <nav class="breadcrumb" aria-label="현재 위치">
     <a href={withBase('/')}>홈</a> › <a href={categoryPath(cat.id)}>{cat.name}</a> › {tool.name}
   </nav>
