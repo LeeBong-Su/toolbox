@@ -8,12 +8,14 @@ import { join } from 'node:path';
 import { getTool, readyTools, toolKey, toolPath, type CategoryId } from '@/tools/registry';
 import { inlineHtml, linkPaths, plainText, toolContent } from '@/tools/content';
 import { calcSalary, childDeduction } from '@/lib/salary';
+import { calcYearEnd, cardDeduction, emptyInput } from '@/lib/yearEndTax';
+import { CHILD_CREDIT } from '@/data/yearEndTax2026';
 import { addDays, addMonths, daysBetween, diffYMD, formatYMD, internationalAge, nextBirthday, yearAge } from '@/lib/date';
 import { textStats } from '@/lib/text';
 
 /** 1차 대상 (이 순서로 작업) */
-const TARGETS = ['pdf/merge', 'pdf/split', 'image/heic', 'calc/salary', 'date/age', 'text/count', 'image/convert', 'pdf/to-image', 'pdf/image-to-pdf', 'date/calculator'];
-const CALCULATORS = ['calc/salary', 'date/age', 'date/calculator'];
+const TARGETS = ['pdf/merge', 'pdf/split', 'image/heic', 'calc/salary', 'date/age', 'text/count', 'image/convert', 'pdf/to-image', 'pdf/image-to-pdf', 'date/calculator', 'calc/year-end-tax'];
+const CALCULATORS = ['calc/salary', 'date/age', 'date/calculator', 'calc/year-end-tax'];
 const MIN_CHARS = 600;
 
 const all = (k: string) => {
@@ -22,7 +24,7 @@ const all = (k: string) => {
 };
 
 describe('본문 구성', () => {
-  it('대상 10쪽 모두 본문이 있고, 사용 가능한 도구에만 있다', () => {
+  it('대상 11쪽 모두 본문이 있고, 사용 가능한 도구에만 있다', () => {
     for (const k of TARGETS) expect(toolContent[k], k).toBeDefined();
     const ready = new Set(readyTools.map(toolKey));
     for (const k of Object.keys(toolContent)) expect(ready.has(k), k).toBe(true);
@@ -76,6 +78,25 @@ describe('본문 예시 숫자 = 실제 계산 결과', () => {
     // 자녀 세액공제: 1명 20,830 / 2명 45,830 / 3명부터 1명당 33,330 추가
     expect([childDeduction(1), childDeduction(2), childDeduction(3) - childDeduction(2)]).toEqual([20_830, 45_830, 33_330]);
     for (const n of ['20,830원', '45,830원', '33,330원']) expect(text).toContain(n);
+  });
+
+  it('연말정산 환급: 총급여 5,000만원·본인만 예시, 카드 문턱, 자녀세액공제 나이', () => {
+    const r = calcYearEnd({ ...emptyInput(), totalSalary: 50_000_000, prepaidTax: 2_000_000, pension: 2_250_000, health: 1_950_000, employment: 450_000 });
+    expect(r).toMatchObject({ earnedDeduction: 12_250_000, decidedTax: 2_820_000, diffIncomeTax: 820_000, diffTotal: 902_000 });
+    expect(r.chosen).toMatchObject({ taxBase: 31_600_000, calculatedTax: 3_480_000, earnedTaxCredit: 660_000 });
+    const text = all('calc/year-end-tax');
+    for (const n of [2_250_000, 1_950_000, 450_000, 2_000_000, r.earnedDeduction, r.chosen.taxBase, r.chosen.calculatedTax, r.chosen.earnedTaxCredit, r.decidedTax, r.diffIncomeTax, r.diffTotal]) {
+      expect(text).toContain(`${n.toLocaleString('ko-KR')}원`);
+    }
+    // FAQ: 총급여 4,000만원이면 카드 문턱 10,000,000원
+    expect(cardDeduction(40_000_000, { credit: 0, debit: 0, market: 0, transit: 0, culture: 0 }, 0).minUse).toBe(10_000_000);
+    expect(text).toContain('10,000,000원');
+    // 자녀세액공제 2026년: 9세 이상, 2017년생 제외 → 2016년 이전 출생
+    expect([CHILD_CREDIT.minAge, CHILD_CREDIT.excludedBirthYear, CHILD_CREDIT.latestBirthYear]).toEqual([9, 2017, 2016]);
+    for (const s of ['9세 이상', '2017년생', '2016년 이전']) expect(text).toContain(s);
+    // 화면과 본문 모두 참고용 안내
+    expect(text).toContain('참고용 추정치이며 실제 금액은 회사 연말정산 결과와 다를 수 있어요');
+    expect(readFileSync('src/features/calc/YearEndTaxCalculator.tsx', 'utf8')).toContain('참고용 추정치이며 실제 금액은 회사 연말정산 결과와 다를 수 있어요');
   });
 
   it('만 나이: 2000-12-25생, 2026-12-08 기준 / 2월 29일생', () => {

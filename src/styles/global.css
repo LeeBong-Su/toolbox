@@ -630,6 +630,30 @@ kbd {
   .site-header .container { justify-content: space-between; }
 }
 
+/* ── 연말정산 계산기: 결과를 위에 고정하고 입력은 단계별로 접는다 ── */
+.yet-root > .card + .card { margin-top: 0; }
+.yet-sticky { position: sticky; top: 68px; z-index: 5; padding: 14px 18px; }
+.yet-result { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.yet-result .big { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.yet-result .big.refund { color: var(--success); }
+.yet-result .big.pay { color: var(--danger); }
+details.yet-step > summary { cursor: pointer; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; list-style: none; }
+details.yet-step > summary::-webkit-details-marker { display: none; }
+details.yet-step > summary b::before { content: '▸ '; color: var(--text-muted); }
+details.yet-step[open] > summary b::before { content: '▾ '; }
+.yet-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; align-items: start; }
+.yet-table tbody th, .yet-table tbody th:first-child { text-align: left; background: none; color: var(--text); font-weight: 500; white-space: normal; }
+.yet-table thead th:first-child { text-align: left; }
+.yet-table th.on { color: var(--primary); }
+.yet-table tr.sum th, .yet-table tr.sum td { font-weight: 700; }
+@media (max-width: 720px) {
+  .yet-sticky { top: 64px; padding: 10px 14px; }
+  .yet-result .big { font-size: 22px; }
+  /* 작은 화면에서는 고정 카드가 화면을 덜 가리게 세부 줄을 숨긴다 (아래 단계별 계산 내역에 같은 값이 있다) */
+  .yet-sticky .yet-detail { display: none; }
+  .yet-sticky p { font-size: 12px; }
+}
+
 /* ── 도구 본문 (사용법·자주 묻는 질문 등, src/tools/content.ts) ── */
 /* 도구 UI와 본문 사이 여백. 나중에 광고를 넣을 자리라 높이를 비워 둔다 */
 .tool-content-gap { height: 56px; }

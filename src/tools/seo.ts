@@ -51,8 +51,8 @@ export const categorySeo: Record<CategoryId, SeoMeta> = {
     description: 'JSON 정리·검증, SQL 포매터, Base64·URL 인코딩, JWT 디코더, MD5·SHA-256 해시, UUID v4·v7 생성을 무료로 써요. 입력값을 서버로 보내지 않아서 운영 토큰이나 쿼리를 붙여 넣어도 밖으로 나가지 않아요.',
   },
   calc: {
-    title: '생활 계산기 - 연봉 실수령액, 대출 이자, 평수 변환',
-    description: '2026년 4대보험·간이세액표 기준 연봉 실수령액, 원리금균등·원금균등·만기일시 대출 이자 상환표, 평↔㎡ 변환을 무료로 바로 계산해요. 회원가입 없이 쓸 수 있어요.',
+    title: '생활 계산기 - 연말정산 환급, 연봉 실수령액, 대출 이자',
+    description: '2026년 귀속 연말정산 예상 환급액, 4대보험·간이세액표 기준 연봉 실수령액, 원리금균등·원금균등·만기일시 대출 이자 상환표, 평↔㎡ 변환을 무료로 바로 계산해요. 회원가입 없이 쓸 수 있어요.',
   },
 };
 
@@ -215,6 +215,11 @@ export const toolSeo: Record<string, ToolSeo> = {
   'calc/salary': {
     title: '연봉 실수령액 계산기 - 2026년 4대보험·세금 반영',
     description: '연봉을 넣으면 2026년 4대보험 요율과 국세청 간이세액표로 월 실수령액을 계산해요. 비과세 식대와 부양가족·자녀 수를 반영하고, 연봉별 실수령액 표도 보여 줘요. 무료로 회원가입 없이 써요.',
+    appCategory: 'FinanceApplication',
+  },
+  'calc/year-end-tax': {
+    title: '연말정산 환급 계산기 - 2026년 귀속 예상 환급액',
+    description: '2026년 귀속 연말정산의 예상 환급액과 추가 납부액을 계산해요. 신용카드·의료비·교육비·월세·연금저축·기부금 공제를 넣으면 결정세액과 단계별 계산 내역을 보여 주고, 입력값은 서버로 보내지 않아요.',
     appCategory: 'FinanceApplication',
   },
   'calc/loan': {

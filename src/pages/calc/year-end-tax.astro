@@ -1,0 +1,9 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import YearEndTaxCalculator from '@/features/calc/YearEndTaxCalculator';
+import { getTool } from '@/tools/registry';
+---
+
+<ToolLayout tool={getTool('calc', 'year-end-tax')}>
+  <YearEndTaxCalculator client:load />
+</ToolLayout>
