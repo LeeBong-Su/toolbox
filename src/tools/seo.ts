@@ -209,6 +209,11 @@ export const toolSeo: Record<string, ToolSeo> = {
     description: 'UUID v4·v7·v1·v5와 ULID를 여러 개 한 번에 만들고, 붙여 넣은 UUID의 버전과 안에 든 시각, MySQL·Oracle·SQL Server용 표기를 보여 줘요. 브라우저의 암호학적 난수(crypto)로 만들어요.',
     appCategory: 'DeveloperApplication',
   },
+  'dev/yaml-json': {
+    title: 'YAML ↔ JSON 변환기 (YAML 1.1·1.2 차이 검사)',
+    description: 'YAML을 JSON으로, JSON을 YAML로 바꿔요. 오류는 줄·칸과 함께 알려 주고, yes·no·on·0755처럼 YAML 1.1과 1.2에서 다르게 읽히는 값을 짚어 줘요. 큰 정수도 자릿수 그대로 남겨요.',
+    appCategory: 'DeveloperApplication',
+  },
   'dev/regex': {
     title: '정규식 테스터 · SQL REGEXP로 옮기기',
     description: '정규식 매치와 캡처 그룹, 치환 결과를 입력하는 대로 보여 줘요. 테스트한 패턴을 MySQL·MariaDB·PostgreSQL·Oracle WHERE 조건으로 옮기고, DB마다 안 되는 문법을 짚어 줘요.',

@@ -734,6 +734,12 @@ details.yet-step[open] > summary b::before { content: '▾ '; }
 .rx-notes li.error::marker, .rx-notes li.error { color: var(--danger); }
 .rx-notes li.warn::marker { color: var(--danger); }
 
+/* ── YAML ↔ JSON ── */
+.yj-notes { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; }
+.yj-notes:empty { display: none; }
+.yj-notes li.warn::marker { color: var(--danger); }
+.table.yj-diff th, .table.yj-diff td { text-align: left; white-space: nowrap; }
+
 /* ── 퇴직금 계산기 ── */
 .sev-table td, .sev-table th { white-space: nowrap; }
 .sev-table td:nth-child(n + 2), .sev-table th:nth-child(n + 2) { text-align: right; }

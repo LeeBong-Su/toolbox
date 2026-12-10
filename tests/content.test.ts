@@ -18,11 +18,13 @@ import { breakCp949AsLatin1, breakUtf8AsCp949, breakUtf8AsLatin1, decodeUtf8, in
 import { cp949DecodeTable, encodeCp949, koreanCharsetOf } from '@/lib/cp949';
 import { decodeTextFile } from '@/lib/csv';
 import { REGEX_EXAMPLES, runRegex, toSqlRegex, type RunResult } from '@/lib/regex';
+import YAML from 'yaml';
+import { isAmbiguous, jsonToYaml, yamlToJson } from '@/lib/yamlJson';
 import { SQLSERVER_MAX_ROWS, dateLiteral, defaultSqlOptions, inferColumns, parseDateTime, parseNumber, quoteIdent, sqlType, stringLiteral } from '@/lib/csvSql';
 import { anniversary, avgWagePeriods, calcSeverance, retirementTax, wagesFromMonthly } from '@/lib/severance';
 
 /** 1차 대상 (이 순서로 작업) */
-const TARGETS = ['pdf/merge', 'pdf/split', 'image/heic', 'calc/salary', 'date/age', 'text/count', 'image/convert', 'pdf/to-image', 'pdf/image-to-pdf', 'date/calculator', 'calc/year-end-tax', 'dev/subnet', 'pdf/organize', 'text/clean', 'calc/severance', 'dev/charset', 'dev/csv-sql', 'dev/regex'];
+const TARGETS = ['pdf/merge', 'pdf/split', 'image/heic', 'calc/salary', 'date/age', 'text/count', 'image/convert', 'pdf/to-image', 'pdf/image-to-pdf', 'date/calculator', 'calc/year-end-tax', 'dev/subnet', 'pdf/organize', 'text/clean', 'calc/severance', 'dev/charset', 'dev/csv-sql', 'dev/regex', 'dev/yaml-json'];
 const CALCULATORS = ['calc/salary', 'date/age', 'date/calculator', 'calc/year-end-tax', 'dev/subnet', 'calc/severance'];
 const MIN_CHARS = 600;
 
@@ -32,7 +34,7 @@ const all = (k: string) => {
 };
 
 describe('본문 구성', () => {
-  it('대상 18쪽 모두 본문이 있고, 사용 가능한 도구에만 있다', () => {
+  it('대상 19쪽 모두 본문이 있고, 사용 가능한 도구에만 있다', () => {
     for (const k of TARGETS) expect(toolContent[k], k).toBeDefined();
     const ready = new Set(readyTools.map(toolKey));
     for (const k of Object.keys(toolContent)) expect(ready.has(k), k).toBe(true);
@@ -345,6 +347,36 @@ describe('본문 예시 숫자 = 실제 계산 결과', () => {
       expect(text).toContain(l);
     }
     for (const label of ['자주 쓰는 패턴 넣기', '치환해 보기', '바꿀 문자열', 'SQL 조건으로 옮기기', '컬럼 이름', '멈췄어요']) {
+      expect(ui, label).toContain(label);
+      expect(text, label).toContain(label);
+    }
+  });
+
+  it('YAML ↔ JSON: 1.1/1.2 예시 값, 큰 정수, 별칭 한도, 화면 이름', () => {
+    const text = all('dev/yaml-json');
+    const v12 = (s: string) => YAML.parse(s, { version: '1.2' });
+    const v11 = (s: string) => YAML.parse(s, { version: '1.1' });
+    expect([v12('country: NO').country, v11('country: NO').country]).toEqual(['NO', false]);
+    expect([v12('mode: 0755').mode, v11('mode: 0755').mode]).toEqual([755, 493]);
+    expect(v11('t: 190:20:30').t).toBe(190 * 3600 + 20 * 60 + 30);
+    expect(v11('d: 2026-12-10').d).toBeInstanceOf(Date);
+    for (const s of ['y', 'n', 'yes', 'no', 'on', 'off']) expect(typeof v11(`v: ${s}`).v, s).toBe('boolean');
+    for (const s of ['yes', 'NO', '0755', '2026-12-10', '1:30']) {
+      expect(isAmbiguous(s), s).toBe(true);
+      expect(text).toContain(`"${s}"`);
+    }
+    expect(Number.MAX_SAFE_INTEGER.toLocaleString('en-US')).toBe('9,007,199,254,740,991');
+    expect(text).toContain('9,007,199,254,740,991');
+    const big = jsonToYaml('{"id": 12345678901234567890}', { indent: 2, sortKeys: false, safe: true, splitDocs: false });
+    expect(big.ok && big.yaml).toBe('id: 12345678901234567890\n');
+    expect(text).toContain('12345678901234567890');
+    const y = yamlToJson('id: 12345678901234567890', '1.2', 'min');
+    expect(y.ok && y.text).toBe('{"id":12345678901234567890}');
+    const bomb = yamlToJson(['a: &a [x,x,x,x,x,x,x,x,x,x,x]', 'b: &b [*a,*a,*a,*a,*a,*a,*a,*a,*a,*a,*a]', 'c: [*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b]'].join('\n'), '1.2', 2);
+    expect(bomb.ok).toBe(false);
+    expect(text).toContain('100개까지만');
+    const ui = readFileSync('src/features/dev/YamlJsonTool.tsx', 'utf8');
+    for (const label of ['YAML → JSON', 'JSON → YAML', 'YAML 버전', '키 정렬', 'YAML 1.1 파서에서도 같은 값으로 (따옴표)', '최상위 배열을 --- 문서로 나누기', '결과 복사', '⇄ 결과를 입력으로', 'YAML 1.1과 1.2에서 다르게 읽히는 값']) {
       expect(ui, label).toContain(label);
       expect(text, label).toContain(label);
     }
