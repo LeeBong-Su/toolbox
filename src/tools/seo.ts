@@ -36,7 +36,7 @@ export const categorySeo: Record<CategoryId, SeoMeta> = {
   },
   pdf: {
     title: 'PDF 도구 모음 - 무료 PDF 합치기·나누기·변환',
-    description: 'PDF 합치기·나누기, PDF↔이미지 변환, TIFF→PDF, OCR 텍스트 추출, 비밀번호 걸기·풀기, 워터마크까지 무료로 써요. 파일을 서버에 올리지 않고 브라우저 안에서 처리해서 회사 문서도 안심하고 쓸 수 있어요.',
+    description: 'PDF 합치기·나누기, 페이지 회전·순서 정리, PDF↔이미지 변환, TIFF→PDF, OCR 텍스트 추출, 비밀번호 걸기·풀기, 워터마크까지 무료로 써요. 파일을 서버에 올리지 않고 브라우저 안에서 처리해서 회사 문서도 안심하고 쓸 수 있어요.',
   },
   image: {
     title: '이미지 도구 모음 - HEIC→JPG, 이미지 변환·압축',
@@ -98,6 +98,10 @@ export const toolSeo: Record<string, ToolSeo> = {
   'pdf/split': {
     title: 'PDF 나누기 - 무료 PDF 페이지 추출·분할',
     description: `PDF에서 원하는 페이지만 뽑아 새 PDF로 만들거나, 범위별·한 장씩 나눠 zip으로 받아요. '1-3, 5, 8-'처럼 범위를 적으면 돼요. 무료이고 설치 없이 쓰며, ${FILE_NOTE}`,
+  },
+  'pdf/organize': {
+    title: 'PDF 페이지 정리 - PDF 회전·쪽 삭제·순서 바꾸기',
+    description: `PDF 쪽을 미리보기로 보면서 90°·180° 돌리고, 지우고, 끌어다 놓아 순서를 바꿔요. 여러 PDF의 쪽을 섞거나 짝수 번째 쪽만 골라 돌릴 수도 있어요. 무료이고, ${FILE_NOTE}`,
   },
   'pdf/image-to-pdf': {
     title: '이미지 PDF 변환 - JPG·PNG 사진을 PDF로',

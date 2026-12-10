@@ -659,6 +659,35 @@ details.yet-step[open] > summary b::before { content: '▾ '; }
 .ip-bin .net { color: var(--primary); font-weight: 700; }
 .ip-table th, .ip-table td, .ip-table th:first-child, .ip-table td:first-child { text-align: left; }
 
+/* ── PDF 페이지 정리 ── */
+.po-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+.po-item { position: relative; display: flex; flex-direction: column; gap: 4px; padding: 6px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); }
+.po-item.sel { border-color: var(--primary); background: var(--primary-soft); }
+.po-item.dragging { opacity: 0.35; }
+/* 놓을 자리 표시: 쪽 사이 세로 막대 */
+.po-item.drop-before::before,
+.po-item.drop-after::after { content: ''; position: absolute; top: 6px; bottom: 6px; width: 4px; border-radius: 2px; background: var(--primary); pointer-events: none; }
+.po-item.drop-before::before { left: -10px; }
+.po-item.drop-after::after { right: -10px; }
+.po-thumb { position: relative; aspect-ratio: 1; display: grid; place-items: center; padding: 8px; border-radius: 6px; background: var(--surface-2); cursor: pointer; overflow: hidden; user-select: none; -webkit-user-select: none; }
+.po-thumb:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+/* 정사각 칸 안에 맞춘 그림은 90° 돌려도 칸 안에 들어간다 (가로·세로 맞춤 배율이 같다).
+   grid 안에서는 max-height: 100%가 안 먹어서, 절대 위치 + margin auto로 가운데에 맞춘다 */
+.po-thumb img { position: absolute; inset: 0; margin: auto; max-width: calc(100% - 16px); max-height: calc(100% - 16px); background: #fff; box-shadow: 0 1px 4px rgb(0 0 0 / 0.25); transition: transform 0.15s ease; pointer-events: none; }
+.po-check { position: absolute; left: 6px; top: 6px; width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--border); background: var(--surface); color: #fff; font-size: 12px; line-height: 16px; text-align: center; font-weight: 700; }
+.po-item.sel .po-check { background: var(--primary); border-color: var(--primary); }
+.po-rot { position: absolute; left: 6px; bottom: 6px; padding: 0 5px; border-radius: 4px; background: rgb(0 0 0 / 0.6); color: #fff; font: 11px/1.6 var(--mono); }
+.po-del { position: absolute; right: 8px; top: 8px; width: 24px; height: 24px; padding: 0; border: 1px solid var(--border); border-radius: 50%; background: var(--surface); color: var(--text-muted); font-size: 12px; cursor: pointer; }
+.po-del:hover { color: var(--danger); border-color: var(--danger); }
+.po-bar { display: flex; align-items: center; justify-content: space-between; gap: 0; }
+.po-bar .btn { padding: 2px 6px; font-size: 13px; line-height: 1.4; }
+.po-no { min-width: 2.5em; text-align: center; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.po-src { display: inline-block; min-width: 1.5em; padding: 0 4px; border-radius: 4px; background: var(--primary-soft); color: var(--primary); font-weight: 700; text-align: center; }
+.po-tools { gap: 6px; }
+@media (max-width: 720px) {
+  .po-grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
+}
+
 /* ── 도구 본문 (사용법·자주 묻는 질문 등, src/tools/content.ts) ── */
 /* 도구 UI와 본문 사이 여백. 나중에 광고를 넣을 자리라 높이를 비워 둔다 */
 .tool-content-gap { height: 56px; }

@@ -1,0 +1,9 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import PdfOrganize from '@/features/pdf/PdfOrganize';
+import { getTool } from '@/tools/registry';
+---
+
+<ToolLayout tool={getTool('pdf', 'organize')}>
+  <PdfOrganize client:load />
+</ToolLayout>

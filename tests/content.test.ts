@@ -15,7 +15,7 @@ import { addDays, addMonths, daysBetween, diffYMD, formatYMD, internationalAge, 
 import { textStats } from '@/lib/text';
 
 /** 1차 대상 (이 순서로 작업) */
-const TARGETS = ['pdf/merge', 'pdf/split', 'image/heic', 'calc/salary', 'date/age', 'text/count', 'image/convert', 'pdf/to-image', 'pdf/image-to-pdf', 'date/calculator', 'calc/year-end-tax', 'dev/subnet'];
+const TARGETS = ['pdf/merge', 'pdf/split', 'image/heic', 'calc/salary', 'date/age', 'text/count', 'image/convert', 'pdf/to-image', 'pdf/image-to-pdf', 'date/calculator', 'calc/year-end-tax', 'dev/subnet', 'pdf/organize'];
 const CALCULATORS = ['calc/salary', 'date/age', 'date/calculator', 'calc/year-end-tax', 'dev/subnet'];
 const MIN_CHARS = 600;
 
@@ -25,7 +25,7 @@ const all = (k: string) => {
 };
 
 describe('본문 구성', () => {
-  it('대상 12쪽 모두 본문이 있고, 사용 가능한 도구에만 있다', () => {
+  it('대상 13쪽 모두 본문이 있고, 사용 가능한 도구에만 있다', () => {
     for (const k of TARGETS) expect(toolContent[k], k).toBeDefined();
     const ready = new Set(readyTools.map(toolKey));
     for (const k of Object.keys(toolContent)) expect(ready.has(k), k).toBe(true);
@@ -179,6 +179,17 @@ describe('본문 예시 숫자 = 실제 계산 결과', () => {
     expect(parsePageRanges('-3, 8~', 9)).toEqual([[0, 1, 2], [7, 8]]);
     const each = await splitPdf(src, [[0], [1], [2]]);
     expect(each.reduce((s, b) => s + b.length, 0)).toBeGreaterThan(src.length);
+  });
+
+  it('PDF 페이지 정리: 본문에 적은 버튼·문구가 화면에 있다', () => {
+    const ui = readFileSync('src/features/pdf/PdfOrganize.tsx', 'utf8');
+    const text = all('pdf/organize');
+    for (const label of ['⟲ 왼쪽 90°', '⟳ 오른쪽 90°', '180°', '지우기', '홀수 번째', '짝수 번째', '순서 뒤집기', '되돌리기', '처음 상태로', 'PDF 저장', '_정리', "'전체'", '선택한 ']) {
+      expect(ui, label).toContain(label.replace(/'/g, ''));
+      expect(text, label).toContain(label.replace(/'/g, ''));
+    }
+    expect(ui).toContain("e.key === 'Delete'");
+    expect(ui).toContain("e.key.toLowerCase() === 'z'");
   });
 });
 

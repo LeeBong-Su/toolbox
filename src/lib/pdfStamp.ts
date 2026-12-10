@@ -2,6 +2,7 @@
 // 쪽마다 /Rotate와 CropBox가 다를 수 있어서, 위치는 '화면에 보이는 방향' 좌표로 계산한 뒤 PDF 좌표로 바꾼다.
 import fontkit from '@pdf-lib/fontkit';
 import { PDFDocument, StandardFonts, degrees, rgb, type PDFFont, type PDFImage, type PDFPage } from 'pdf-lib';
+import { PDF_LOAD_FAST, PDF_SAVE_FAST } from './pdfFast';
 import { pageLabel, pageNumberOf, type Position, type StampOptions } from './stampOptions';
 
 export * from './stampOptions';
@@ -100,7 +101,7 @@ export class StampError extends Error {}
 
 async function loadDoc(bytes: Uint8Array) {
   try {
-    return await PDFDocument.load(bytes, { updateMetadata: false });
+    return await PDFDocument.load(bytes, { updateMetadata: false, ...PDF_LOAD_FAST });
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
     if (/encrypt/i.test(msg)) throw new StampError('암호가 걸린 PDF예요. 암호를 푼 뒤에 넣어 주세요');
@@ -169,7 +170,7 @@ export async function stampPdf(bytes: Uint8Array, opt: StampOptions): Promise<Ui
   const ctx: Ctx = { doc, opt, fonts: new Map() };
   const pages = doc.getPages();
   for (let i = 0; i < pages.length; i++) await stampPage(ctx, pages[i], i, pages.length);
-  return doc.save();
+  return doc.save(PDF_SAVE_FAST);
 }
 
 /** 미리보기용: index쪽 하나만 떼어서 같은 처리를 한 PDF (번호는 원래 문서 기준) */
@@ -180,5 +181,5 @@ export async function stampPreview(bytes: Uint8Array, index: number, opt: StampO
   const [page] = await doc.copyPages(src, [Math.min(index, count - 1)]);
   doc.addPage(page);
   await stampPage({ doc, opt, fonts: new Map() }, page, index, count);
-  return { pdf: await doc.save(), count };
+  return { pdf: await doc.save(PDF_SAVE_FAST), count };
 }

@@ -35,7 +35,7 @@ export interface Tool {
 
 export const categories: Category[] = [
   { id: 'date', name: '날짜·시간', icon: '📅', description: 'Epoch 변환, 날짜 차이, 만 나이, 영업일 계산' },
-  { id: 'pdf', name: 'PDF', icon: '📄', description: '합치기, 나누기, 이미지·TIFF ↔ PDF 변환' },
+  { id: 'pdf', name: 'PDF', icon: '📄', description: '합치기, 나누기, 페이지 회전·정리, 이미지·TIFF ↔ PDF 변환' },
   { id: 'image', name: '이미지', icon: '🖼️', description: '크기 조절, 압축, 포맷 변환, TIFF 변환' },
   { id: 'text', name: '텍스트', icon: '📝', description: '글자 수 세기, 텍스트 정리' },
   { id: 'dev', name: '개발자', icon: '🛠️', description: 'JSON, SQL, IP 서브넷 등 개발 도구' },
@@ -55,6 +55,7 @@ export const tools: Tool[] = [
   // ── PDF ────────────────────────────────────
   { slug: 'merge', category: 'pdf', name: 'PDF 합치기', description: '여러 PDF를 순서대로 하나로 합치기', keywords: ['merge', 'pdf', '병합', '합치기'], status: 'ready', fileBased: true },
   { slug: 'split', category: 'pdf', name: 'PDF 나누기', description: '페이지 추출, 범위별·낱장 분할', keywords: ['split', 'extract', '분할', '추출'], status: 'ready', fileBased: true },
+  { slug: 'organize', category: 'pdf', name: 'PDF 페이지 정리', description: '쪽 회전·삭제·순서 바꾸기, 여러 PDF 쪽 섞기 (미리보기)', keywords: ['pdf 회전', 'rotate', 'pdf 페이지 삭제', '쪽 삭제', '페이지 순서', '순서 변경', 'reorder', 'organize', '정렬', '가로 세로', '뒤집힌 스캔', '페이지 편집'], status: 'ready', fileBased: true },
   { slug: 'image-to-pdf', category: 'pdf', name: '이미지 → PDF', description: 'JPG·PNG·WebP·TIFF 이미지를 PDF 한 파일로', keywords: ['jpg to pdf', 'png to pdf', '사진', '이미지'], status: 'ready', fileBased: true },
   { slug: 'tiff-to-pdf', category: 'pdf', name: 'TIFF → PDF', description: '여러 쪽 TIFF·스캔·팩스 파일을 PDF로 (해상도 유지)', keywords: ['tiff', 'tif', 'tiff to pdf', '팩스', 'fax', '스캔', '멀티페이지'], status: 'ready', fileBased: true },
   { slug: 'to-image', category: 'pdf', name: 'PDF → 이미지', description: 'PDF 페이지를 PNG·JPG로 저장', keywords: ['pdf to jpg', 'pdf to png', '변환'], status: 'ready', fileBased: true },
