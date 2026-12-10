@@ -56,6 +56,16 @@
 - [ ] 중간정산·비과세 퇴직급여·과세이연 세액이 있는 퇴직소득세
 - [ ] 다시 확인: 2026. 12. 2. 국회 통과 세법 개정이 공포·시행되면 소득세법 제48조(근속연수공제·환산급여공제)·제55조(세율)가 바뀌었는지
 
+## 개발자 도구 2차 (인코딩 검사·CSV → SQL·정규식, 2026-12-10)
+
+DB 규칙은 각 공식 문서(MySQL 8.4, MariaDB, PostgreSQL, Oracle 19c, SQL Server, SQLite, ICU)로 확인했고 근거는 `src/lib/charset.ts`·`csvSql.ts`·`regex.ts` 머리 주석에 있다. CP949 표(`src/lib/cp949.ts`)는 Chrome TextDecoder와 17,048자리 전부 대조했다.
+
+- [ ] CSV → SQL: 엑셀 파일(.xlsx) 바로 읽기 (fflate로 zip을 풀고 sharedStrings·sheet XML 해석, 날짜 서식은 styles.xml)
+- [ ] CSV → SQL: UPSERT(MySQL ON DUPLICATE KEY UPDATE, PostgreSQL ON CONFLICT, Oracle·SQL Server MERGE)
+- [ ] 정규식: 치환을 REGEXP_REPLACE로 옮기기 (치환 문자열 문법이 DB마다 다름: $1 / \1)
+- [ ] 정규식: Oracle 23ai 등 새 판의 문법 차이 다시 확인 (지금은 19c 문서 기준)
+- [ ] 인코딩 검사: 파일을 올려 바이트 그대로 검사 (지금은 붙여 넣은 글만)
+
 ## 사이트 공통 개선
 
 - [ ] 초성 검색 (Ctrl+K에서 "ㅁㄴㅇ" → 만 나이)
