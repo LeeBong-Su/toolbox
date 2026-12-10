@@ -446,10 +446,13 @@ describe('본문 예시 숫자 = 실제 계산 결과', () => {
     expect(ui).toContain('min={4} max={128}');
     expect(ui).toContain('min={1} max={20}');
     expect(ui).toContain('RATE = 1e12');
-    for (const label of ['다시 만들기', '모두 복사', '고른 종류마다 하나 이상', '첫 글자는 영문자로', '헷갈리는 글자 빼기', '직접 입력', 'MySQL MEDIUM 통과']) {
+    for (const label of ['다시 만들기', '모두 복사', '고른 종류마다 하나 이상', '첫 글자는 영문자로', '헷갈리는 글자 빼기', '직접 입력']) {
       expect(ui, label).toContain(label);
       expect(text, label).toContain(label);
     }
+    // 배지는 'MySQL MEDIUM {통과|미달}'로 나뉘어 있다
+    expect(ui).toContain("MySQL MEDIUM {c.mysqlMedium ? '통과' : '미달'}");
+    expect(text).toContain('MySQL MEDIUM 통과');
     for (const k of ['common', 'url', 'oracle'] as const) {
       const name = SYMBOL_PRESETS[k].label.replace(/ \(.*\)$/, '');
       expect(text, name).toContain(name);
