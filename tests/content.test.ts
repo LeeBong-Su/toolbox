@@ -14,10 +14,12 @@ import { awsUsable, cidrText, formatIPv4, netmaskOf, parseBlock, rangeToCidrs, s
 import { addDays, addMonths, daysBetween, diffYMD, formatYMD, internationalAge, nextBirthday, yearAge } from '@/lib/date';
 import { textStats } from '@/lib/text';
 import { cleanPresets, cleanText } from '@/lib/textClean';
+import { breakCp949AsLatin1, breakUtf8AsCp949, breakUtf8AsLatin1, decodeUtf8, inspectText, recoverText } from '@/lib/charset';
+import { cp949DecodeTable, encodeCp949, koreanCharsetOf } from '@/lib/cp949';
 import { anniversary, avgWagePeriods, calcSeverance, retirementTax, wagesFromMonthly } from '@/lib/severance';
 
 /** 1차 대상 (이 순서로 작업) */
-const TARGETS = ['pdf/merge', 'pdf/split', 'image/heic', 'calc/salary', 'date/age', 'text/count', 'image/convert', 'pdf/to-image', 'pdf/image-to-pdf', 'date/calculator', 'calc/year-end-tax', 'dev/subnet', 'pdf/organize', 'text/clean', 'calc/severance'];
+const TARGETS = ['pdf/merge', 'pdf/split', 'image/heic', 'calc/salary', 'date/age', 'text/count', 'image/convert', 'pdf/to-image', 'pdf/image-to-pdf', 'date/calculator', 'calc/year-end-tax', 'dev/subnet', 'pdf/organize', 'text/clean', 'calc/severance', 'dev/charset'];
 const CALCULATORS = ['calc/salary', 'date/age', 'date/calculator', 'calc/year-end-tax', 'dev/subnet', 'calc/severance'];
 const MIN_CHARS = 600;
 
@@ -27,7 +29,7 @@ const all = (k: string) => {
 };
 
 describe('본문 구성', () => {
-  it('대상 15쪽 모두 본문이 있고, 사용 가능한 도구에만 있다', () => {
+  it('대상 16쪽 모두 본문이 있고, 사용 가능한 도구에만 있다', () => {
     for (const k of TARGETS) expect(toolContent[k], k).toBeDefined();
     const ready = new Set(readyTools.map(toolKey));
     for (const k of Object.keys(toolContent)) expect(ready.has(k), k).toBe(true);
@@ -237,6 +239,33 @@ describe('본문 예시 숫자 = 실제 계산 결과', () => {
     expect(text).toContain('2026년 12월 11일까지');
     const ui = readFileSync('src/features/calc/SeveranceCalculator.tsx', 'utf8');
     for (const label of ['월급으로 채우기', '기간별로 직접', '세금 계산에 쓸 퇴직급여', '연간 상여금 총액', '1일 통상임금']) {
+      expect(ui, label).toContain(label);
+      expect(text, label).toContain(label);
+    }
+  });
+
+  it('문자 인코딩: 깨진 예시·바이트 표기·글자 수·EUC-KR/CP949', () => {
+    const text = all('dev/charset');
+    expect(breakUtf8AsLatin1('안녕하세요')).toBe('ì•ˆë…•í•˜ì„¸ìš”');
+    expect(breakCp949AsLatin1('안녕하세요')).toBe('¾È³çÇÏ¼¼¿ä');
+    expect(breakUtf8AsCp949('미리보기')).toBe('誘몃━蹂닿린');
+    for (const x of ['ì•ˆë…•í•˜ì„¸ìš”', '¾È³çÇÏ¼¼¿ä', '誘몃━蹂닿린']) {
+      expect(text).toContain(x);
+      expect(recoverText(x).candidates[0].text).toMatch(/^(안녕하세요|미리보기)$/);
+    }
+    expect(recoverText("'\\xF0\\x9F\\x98\\x80'").candidates[0].text).toBe('😀');
+    for (const x of ['%EC%95%88', '0xEC9588']) expect(recoverText(x).candidates[0].text).toBe('안');
+    // 4바이트 UTF-8은 F0~F4로 시작
+    expect([0x10000, 0x1f600, 0x10ffff].map((cp) => new TextEncoder().encode(String.fromCodePoint(cp))[0].toString(16))).toEqual(['f0', 'f0', 'f4']);
+    expect(inspectText('👨\u200d👩')).toMatchObject({ graphemes: 1, codePoints: 3 });
+    expect(inspectText('한글'.normalize('NFD')).codePoints).toBe(6);
+    expect(cp949DecodeTable().size).toBe(17_048);
+    for (const x of ['17,048자리', '2,350자', '8,822자', '11,172자']) expect(text).toContain(x);
+    expect(['똠', '갂'].map((c) => koreanCharsetOf(c.codePointAt(0)!))).toEqual(['cp949', 'cp949']);
+    // EUC-KR 글을 UTF-8로 읽으면 대체 문자
+    expect(decodeUtf8(encodeCp949('안녕하세요')!, false)).toMatch(/\ufffd/);
+    const ui = readFileSync('src/features/dev/CharsetTool.tsx', 'utf8');
+    for (const label of ['되살린 글', '가장 그럴듯해요', '이걸로 검사', '정리하기', 'NFC로 합치기', '글자별 바이트', '표시가 있는 글자만']) {
       expect(ui, label).toContain(label);
       expect(text, label).toContain(label);
     }

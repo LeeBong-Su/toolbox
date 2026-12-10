@@ -86,6 +86,7 @@ export const tools: Tool[] = [
   { slug: 'jwt', category: 'dev', name: 'JWT 디코더', description: 'JWT 헤더·페이로드, 만료 시각(KST), 서명 확인', keywords: ['jwt', 'token', '토큰', 'bearer', 'hs256', 'rs256', '만료'], status: 'ready' },
   { slug: 'hash', category: 'dev', name: '해시 생성', description: 'MD5·SHA-1·SHA-256/384/512, HMAC, 파일 체크섬 비교', keywords: ['hash', 'md5', 'sha1', 'sha256', 'sha512', 'hmac', 'checksum', '체크섬', '해시'], status: 'ready' },
   { slug: 'uuid', category: 'dev', name: 'UUID 생성·분석', description: 'UUID v4·v7·v1·v5, ULID 만들기, 들어 있는 시각·DB별 표기 확인', keywords: ['uuid', 'guid', 'ulid', 'uuidv7', 'v4', 'v7', 'uuid_to_bin', 'binary(16)', '고유 아이디', '기본키'], status: 'ready' },
+  { slug: 'charset', category: 'dev', name: '문자 인코딩 검사·깨진 한글 복구', description: '깨진 한글 되살리기, 글자별 UTF-8·EUC-KR 바이트, utf8mb4가 필요한 글자 찾기', keywords: ['깨진 한글', '한글 깨짐', '인코딩', '문자셋', 'charset', 'utf-8', 'utf8mb4', 'utf8mb3', 'euc-kr', 'cp949', 'latin1', 'mojibake', '바이트 수', 'incorrect string value', '이모지', '보이지 않는 문자', 'zwsp', 'nfd', '자소 분리'], status: 'ready' },
   { slug: 'subnet', category: 'dev', name: 'IP 대역·서브넷 계산기', description: 'CIDR·넷마스크 변환, 시작~끝 범위 ↔ CIDR, 서브넷 나누기 (IPv4·IPv6)', keywords: ['ip', 'cidr', 'subnet', 'netmask', '서브넷', '서브넷 마스크', '넷마스크', '대역', 'ip 대역', '아이피', '와일드카드 마스크', 'ipv6', '브로드캐스트', 'ip 범위', '방화벽', 'acl'], status: 'ready' },
   { slug: 'sql', category: 'dev', name: 'SQL 포매터', description: 'MySQL·MariaDB·Oracle·PostgreSQL 쿼리 정리', keywords: ['sql', 'formatter', 'query', '쿼리', '정렬', 'mysql', 'oracle', 'mariadb', 'beautify'], status: 'ready' },
 

@@ -48,7 +48,7 @@ export const categorySeo: Record<CategoryId, SeoMeta> = {
   },
   dev: {
     title: '개발자 도구 모음 - JSON·SQL 포매터, IP 서브넷, JWT',
-    description: 'JSON 정리·검증, SQL 포매터, IP 서브넷 계산, Base64·URL 인코딩, JWT 디코더, MD5·SHA-256 해시, UUID 생성을 무료로 써요. 입력값을 서버로 보내지 않아서 운영 토큰이나 쿼리를 붙여 넣어도 밖으로 나가지 않아요.',
+    description: 'JSON 정리·검증, SQL 포매터, 깨진 한글 복구, IP 서브넷 계산, Base64·URL 인코딩, JWT 디코더, MD5·SHA-256 해시, UUID 생성을 무료로 써요. 입력값을 서버로 보내지 않아서 운영 토큰이나 쿼리를 붙여 넣어도 밖으로 나가지 않아요.',
   },
   calc: {
     title: '생활 계산기 - 연말정산 환급, 연봉 실수령액, 대출 이자',
@@ -207,6 +207,11 @@ export const toolSeo: Record<string, ToolSeo> = {
   'dev/uuid': {
     title: 'UUID 생성기 - UUID v4·v7, ULID 생성·분석',
     description: 'UUID v4·v7·v1·v5와 ULID를 여러 개 한 번에 만들고, 붙여 넣은 UUID의 버전과 안에 든 시각, MySQL·Oracle·SQL Server용 표기를 보여 줘요. 브라우저의 암호학적 난수(crypto)로 만들어요.',
+    appCategory: 'DeveloperApplication',
+  },
+  'dev/charset': {
+    title: '깨진 한글 복구·문자 인코딩 검사 (UTF-8·EUC-KR)',
+    description: 'ì•ˆë…•·¾È³ç처럼 깨진 한글을 원래 글자로 되살리고, 글자마다 UTF-8·EUC-KR 바이트를 보여 줘요. MySQL utf8mb3에 못 넣는 4바이트 글자, 보이지 않는 문자, 자모가 나뉜 한글도 찾아요.',
     appCategory: 'DeveloperApplication',
   },
   'dev/subnet': {

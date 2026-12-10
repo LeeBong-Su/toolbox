@@ -688,6 +688,18 @@ details.yet-step[open] > summary b::before { content: '▾ '; }
   .po-grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
 }
 
+/* ── 문자 인코딩 검사·깨진 한글 복구 ── */
+.cs-cand { padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.cs-cand.best { border-color: var(--success); background: var(--success-soft); }
+.cs-text { margin-top: 6px; font-size: 17px; white-space: pre-wrap; word-break: break-all; }
+.cs-warns { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; }
+.cs-warns li.warn::marker { color: var(--danger); }
+.cs-warns li.ok::marker { color: var(--success); }
+.cs-table td, .cs-table th { white-space: nowrap; }
+.cs-table th:first-child, .cs-table td:first-child { text-align: right; }
+.cs-table tr.flagged td { background: var(--warning-soft); }
+.cs-ch { font-size: 18px; }
+
 /* ── 퇴직금 계산기 ── */
 .sev-table td, .sev-table th { white-space: nowrap; }
 .sev-table td:nth-child(n + 2), .sev-table th:nth-child(n + 2) { text-align: right; }
