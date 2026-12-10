@@ -17,11 +17,12 @@ import { cleanPresets, cleanText } from '@/lib/textClean';
 import { breakCp949AsLatin1, breakUtf8AsCp949, breakUtf8AsLatin1, decodeUtf8, inspectText, recoverText } from '@/lib/charset';
 import { cp949DecodeTable, encodeCp949, koreanCharsetOf } from '@/lib/cp949';
 import { decodeTextFile } from '@/lib/csv';
+import { REGEX_EXAMPLES, runRegex, toSqlRegex, type RunResult } from '@/lib/regex';
 import { SQLSERVER_MAX_ROWS, dateLiteral, defaultSqlOptions, inferColumns, parseDateTime, parseNumber, quoteIdent, sqlType, stringLiteral } from '@/lib/csvSql';
 import { anniversary, avgWagePeriods, calcSeverance, retirementTax, wagesFromMonthly } from '@/lib/severance';
 
 /** 1차 대상 (이 순서로 작업) */
-const TARGETS = ['pdf/merge', 'pdf/split', 'image/heic', 'calc/salary', 'date/age', 'text/count', 'image/convert', 'pdf/to-image', 'pdf/image-to-pdf', 'date/calculator', 'calc/year-end-tax', 'dev/subnet', 'pdf/organize', 'text/clean', 'calc/severance', 'dev/charset', 'dev/csv-sql'];
+const TARGETS = ['pdf/merge', 'pdf/split', 'image/heic', 'calc/salary', 'date/age', 'text/count', 'image/convert', 'pdf/to-image', 'pdf/image-to-pdf', 'date/calculator', 'calc/year-end-tax', 'dev/subnet', 'pdf/organize', 'text/clean', 'calc/severance', 'dev/charset', 'dev/csv-sql', 'dev/regex'];
 const CALCULATORS = ['calc/salary', 'date/age', 'date/calculator', 'calc/year-end-tax', 'dev/subnet', 'calc/severance'];
 const MIN_CHARS = 600;
 
@@ -31,7 +32,7 @@ const all = (k: string) => {
 };
 
 describe('본문 구성', () => {
-  it('대상 17쪽 모두 본문이 있고, 사용 가능한 도구에만 있다', () => {
+  it('대상 18쪽 모두 본문이 있고, 사용 가능한 도구에만 있다', () => {
     for (const k of TARGETS) expect(toolContent[k], k).toBeDefined();
     const ready = new Set(readyTools.map(toolKey));
     for (const k of Object.keys(toolContent)) expect(ready.has(k), k).toBe(true);
@@ -302,6 +303,48 @@ describe('본문 예시 숫자 = 실제 계산 결과', () => {
     expect(ui).toContain('SHOW_MAX = 300_000');
     expect(text).toContain('300,000자');
     for (const label of ['첫 줄은 컬럼 이름', '컬럼', 'SQL 컬럼 이름', '값 처리', '한 INSERT 문에 넣을 행 수', '트랜잭션으로 감싸기', 'CREATE TABLE도 만들기', '.sql로 저장', '필요할 때만', '항상', "빈 문자열('')로 넣기", '빈 칸', 'NULL·\\N이라고 적힌 칸은 NULL로', '백슬래시(\\)를 \\\\로 이스케이프']) {
+      expect(ui, label).toContain(label);
+      expect(text, label).toContain(label);
+    }
+  });
+
+  it('정규식 테스터: SQL 변환 예시, 한도 숫자, 예시 이름, 화면 이름', () => {
+    const text = all('dev/regex');
+    const sql = (p: string, f: string, d: Parameters<typeof toSqlRegex>[2]) => toSqlRegex(p, f, d, 'c');
+    expect(sql('\\d', '', 'mysql').sql).toBe("WHERE REGEXP_LIKE(c, '\\\\d', 'c')");
+    expect(text).toContain("'\\\\d'");
+    expect(sql('a', 'ims', 'mysql').sql).toContain("'imn'");
+    expect(sql('a', 'i', 'mariadb').pattern.startsWith('(?i)')).toBe(true);
+    expect(sql('a', '', 'mariadb').pattern.startsWith('(?-i)')).toBe(true);
+    expect(sql('a', 'ms', 'mariadb').pattern.startsWith('(?ms-i)')).toBe(true);
+    expect([sql('a', '', 'postgresql').pattern, sql('a', 'm', 'postgresql').pattern, sql('a', 'ms', 'postgresql').pattern]).toEqual(['(?p)a', '(?n)a', '(?w)a']);
+    expect(sql('a', 'i', 'postgresql').sql).toContain(' ~* ');
+    expect(sql('\\bx\\b', '', 'postgresql').pattern).toBe('(?p)\\yx\\y');
+    expect(sql('(?<y>a)', '', 'postgresql').pattern).toBe('(?p)(a)');
+    expect(sql('(?:a)', '', 'oracle').pattern).toBe('(a)');
+    expect(sql('a', 'ims', 'oracle').sql).toContain("'imn'");
+    for (const p of ['(?=a)', '(?<=a)', '\\ba']) expect(sql(p, '', 'oracle').notes.some((n) => n.level === 'error'), p).toBe(true);
+    expect(sql('\\p{L}', 'u', 'postgresql').notes.some((n) => n.level === 'error')).toBe(true);
+    expect(sql('(?<a>x)\\k<a>', '', 'postgresql').notes.some((n) => n.level === 'error')).toBe(true);
+    expect(sql('(?<=a+)b', '', 'mysql').notes.some((n) => n.level === 'error')).toBe(true);
+    expect(sql('(?<=a|bc)d', '', 'mariadb').notes.some((n) => n.level === 'error')).toBe(true);
+    expect(sql('\\d', '', 'mysql').notes.some((n) => n.text.includes('유니코드 숫자'))).toBe(true);
+    // 치환 기호
+    expect((runRegex('(?<n>a)(b)', 'g', 'ab', '$2$<n>[$&]') as RunResult).replaced).toBe('ba[ab]');
+    // 한도
+    const ui = readFileSync('src/features/dev/RegexTester.tsx', 'utf8');
+    const lib = readFileSync('src/lib/regex.ts', 'utf8');
+    expect(ui).toContain('TIMEOUT_MS = 2000');
+    expect(text).toContain('2초');
+    expect(ui).toContain('VIEW_MAX = 200_000');
+    expect(ui).toContain('TABLE_MAX = 200;');
+    expect(lib).toContain('countLimit = 100_000');
+    for (const x of ['200,000자', '200개', '100,000개']) expect(text).toContain(x);
+    for (const l of ['이메일', '휴대폰 번호', 'IPv4 주소', '슬로 쿼리 로그']) {
+      expect(REGEX_EXAMPLES.some((e) => e.label.startsWith(l)), l).toBe(true);
+      expect(text).toContain(l);
+    }
+    for (const label of ['자주 쓰는 패턴 넣기', '치환해 보기', '바꿀 문자열', 'SQL 조건으로 옮기기', '컬럼 이름', '멈췄어요']) {
       expect(ui, label).toContain(label);
       expect(text, label).toContain(label);
     }

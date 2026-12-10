@@ -717,6 +717,23 @@ details.yet-step[open] > summary b::before { content: '▾ '; }
 .cq-warns li.warn::marker { color: var(--danger); }
 .cq-out { min-height: 320px; font-size: 13px; font-weight: 400; line-height: 1.55; white-space: pre; }
 
+/* ── 정규식 테스터 ── */
+.rx-pattern { display: flex; align-items: center; gap: 6px; }
+.rx-pattern .input { flex: 1; min-width: 0; font-size: 15px; font-weight: 400; }
+.rx-slash { font-family: var(--mono); font-size: 18px; color: var(--text-muted); white-space: nowrap; }
+.rx-flags { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.rx-flags code { font-weight: 700; }
+.rx-view { white-space: pre-wrap; word-break: break-all; font-size: 13.5px; line-height: 1.7; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); max-height: 360px; overflow: auto; }
+.rx-view mark { border-radius: 3px; padding: 1px 0; color: inherit; }
+.rx-view mark.rx-m0 { background: rgba(250, 204, 21, 0.45); }
+.rx-view mark.rx-m1 { background: rgba(56, 189, 248, 0.4); }
+.table.rx-table th, .table.rx-table td { text-align: left; white-space: nowrap; }
+.rx-cell { white-space: pre; }
+.rx-sql { display: block; flex: 1; min-width: 0; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--surface-2); white-space: pre-wrap; word-break: break-all; }
+.rx-notes { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; }
+.rx-notes li.error::marker, .rx-notes li.error { color: var(--danger); }
+.rx-notes li.warn::marker { color: var(--danger); }
+
 /* ── 퇴직금 계산기 ── */
 .sev-table td, .sev-table th { white-space: nowrap; }
 .sev-table td:nth-child(n + 2), .sev-table th:nth-child(n + 2) { text-align: right; }
