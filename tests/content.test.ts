@@ -14,10 +14,11 @@ import { awsUsable, cidrText, formatIPv4, netmaskOf, parseBlock, rangeToCidrs, s
 import { addDays, addMonths, daysBetween, diffYMD, formatYMD, internationalAge, nextBirthday, yearAge } from '@/lib/date';
 import { textStats } from '@/lib/text';
 import { cleanPresets, cleanText } from '@/lib/textClean';
+import { anniversary, avgWagePeriods, calcSeverance, retirementTax, wagesFromMonthly } from '@/lib/severance';
 
 /** 1차 대상 (이 순서로 작업) */
-const TARGETS = ['pdf/merge', 'pdf/split', 'image/heic', 'calc/salary', 'date/age', 'text/count', 'image/convert', 'pdf/to-image', 'pdf/image-to-pdf', 'date/calculator', 'calc/year-end-tax', 'dev/subnet', 'pdf/organize', 'text/clean'];
-const CALCULATORS = ['calc/salary', 'date/age', 'date/calculator', 'calc/year-end-tax', 'dev/subnet'];
+const TARGETS = ['pdf/merge', 'pdf/split', 'image/heic', 'calc/salary', 'date/age', 'text/count', 'image/convert', 'pdf/to-image', 'pdf/image-to-pdf', 'date/calculator', 'calc/year-end-tax', 'dev/subnet', 'pdf/organize', 'text/clean', 'calc/severance'];
+const CALCULATORS = ['calc/salary', 'date/age', 'date/calculator', 'calc/year-end-tax', 'dev/subnet', 'calc/severance'];
 const MIN_CHARS = 600;
 
 const all = (k: string) => {
@@ -26,7 +27,7 @@ const all = (k: string) => {
 };
 
 describe('본문 구성', () => {
-  it('대상 14쪽 모두 본문이 있고, 사용 가능한 도구에만 있다', () => {
+  it('대상 15쪽 모두 본문이 있고, 사용 가능한 도구에만 있다', () => {
     for (const k of TARGETS) expect(toolContent[k], k).toBeDefined();
     const ready = new Set(readyTools.map(toolKey));
     for (const k of Object.keys(toolContent)) expect(ready.has(k), k).toBe(true);
@@ -211,6 +212,31 @@ describe('본문 예시 숫자 = 실제 계산 결과', () => {
     expect(text).toContain('A, apple, b, Banana');
     const ui = readFileSync('src/features/text/TextClean.tsx', 'utf8');
     for (const label of ['PDF에서 복사한 글', '목록 정리', 'SQL IN 목록', '결과 복사', '.txt로 저장', '결과를 원문으로', '한글 사이는 붙이기', '한 줄로 잇기', '마침표·물음표로 끝난 줄은 줄바꿈 남기기', '이어진 공백을 하나로', '줄 앞뒤 공백 지우기', '문단 안의 줄바꿈 합치기', '정규식', '줄 꾸미기']) {
+      expect(ui, label).toContain(label);
+      expect(text, label).toContain(label);
+    }
+  });
+
+  it('퇴직금: 고용노동부 예제·국세청 사례·1년 되는 날', () => {
+    const text = all('calc/severance');
+    const retire = { y: 2017, m: 9, d: 16 };
+    const r = calcSeverance({ start: { y: 2014, m: 10, d: 2 }, retire, wages: wagesFromMonthly(avgWagePeriods(retire), 2_000_000, 360_000), annualBonus: 4_000_000, annualLeavePay: 300_000, ordinaryDaily: 0 });
+    expect([r.serviceDays, r.averageDaily, r.pay]).toEqual([1080, 88_641.31, 7_868_434]);
+    for (const x of ['1,080일', '88,641.31원', '7,868,434원', '2017. 9. 15.까지 근무']) expect(text).toContain(x);
+    // 평균임금 기간 89~92일
+    const lens = [];
+    for (let m = 1; m <= 12; m++) for (let d = 1; d <= 31; d++) if (d <= new Date(Date.UTC(2026, m, 0)).getUTCDate()) lens.push(avgWagePeriods({ y: 2026, m, d }).reduce((s, p) => s + p.days, 0));
+    expect([Math.min(...lens), Math.max(...lens)]).toEqual([89, 92]);
+    expect(text).toContain('89~92일');
+    // 세금 예시
+    expect([retirementTax(100_000_000, 20).incomeTax, retirementTax(100_000_000, 20).localTax]).toEqual([1_120_000, 112_000]);
+    expect([retirementTax(100_000_000, 10).incomeTax, retirementTax(100_000_000, 10).localTax]).toEqual([3_875_000, 387_500]);
+    for (const x of ['1,120,000원', '112,000원', '3,875,000원', '387,500원']) expect(text).toContain(x);
+    // 1년: 2025-12-12 입사 → 퇴직일 2026-12-12(마지막 근무 12-11)
+    expect(anniversary({ y: 2025, m: 12, d: 12 }, 1)).toEqual({ y: 2026, m: 12, d: 12 });
+    expect(text).toContain('2026년 12월 11일까지');
+    const ui = readFileSync('src/features/calc/SeveranceCalculator.tsx', 'utf8');
+    for (const label of ['월급으로 채우기', '기간별로 직접', '세금 계산에 쓸 퇴직급여', '연간 상여금 총액', '1일 통상임금']) {
       expect(ui, label).toContain(label);
       expect(text, label).toContain(label);
     }

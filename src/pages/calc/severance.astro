@@ -1,0 +1,9 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import SeveranceCalculator from '@/features/calc/SeveranceCalculator';
+import { getTool } from '@/tools/registry';
+---
+
+<ToolLayout tool={getTool('calc', 'severance')}>
+  <SeveranceCalculator client:load />
+</ToolLayout>
