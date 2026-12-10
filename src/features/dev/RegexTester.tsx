@@ -14,7 +14,7 @@ const STORE_KEY = 'toolbox:regex';
 
 const fmt = (n: number) => n.toLocaleString('ko-KR');
 
-type View = { kind: 'idle' } | { kind: 'busy' } | { kind: 'timeout' } | { kind: 'done'; result: RunResult | { error: string }; ms: number };
+type View = { kind: 'idle' } | { kind: 'busy' } | { kind: 'timeout' } | { kind: 'broken' } | { kind: 'done'; result: RunResult | { error: string }; ms: number };
 
 export default function RegexTester() {
   const [pattern, setPattern] = useState('');
@@ -29,6 +29,7 @@ export default function RegexTester() {
   const worker = useRef<Worker | null>(null);
   const seq = useRef(0);
   const pending = useRef<number | null>(null);
+  const ready = useRef(false);
   const killTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // DB 선택은 기억해 둔다
@@ -49,24 +50,54 @@ export default function RegexTester() {
     }
   };
 
+  const clearKill = () => {
+    if (killTimer.current) clearTimeout(killTimer.current);
+    killTimer.current = null;
+  };
+  const killWorker = () => {
+    worker.current?.terminate();
+    worker.current = null;
+    ready.current = false;
+    clearKill();
+  };
+  // 시간 제한은 워커가 준비된 뒤부터 잰다 (첫 실행 때 워커 파일을 내려받는 시간은 빼려고)
+  const startKill = (id: number) => {
+    clearKill();
+    killTimer.current = setTimeout(() => {
+      if (pending.current !== id) return;
+      killWorker();
+      pending.current = null;
+      setView({ kind: 'timeout' });
+    }, TIMEOUT_MS);
+  };
   const getWorker = () => {
     if (!worker.current) {
       const w = new Worker(new URL('../../workers/regex.worker.ts', import.meta.url), { type: 'module' });
       w.onmessage = (e: MessageEvent<RegexReply>) => {
+        if ('ready' in e.data) {
+          ready.current = true;
+          if (pending.current !== null) startKill(pending.current);
+          return;
+        }
         if (e.data.id !== seq.current) return; // 지난 요청의 답
         pending.current = null;
-        if (killTimer.current) clearTimeout(killTimer.current);
+        clearKill();
         setView({ kind: 'done', result: e.data.result, ms: e.data.ms });
+      };
+      w.onerror = () => {
+        killWorker();
+        pending.current = null;
+        setView({ kind: 'broken' });
       };
       worker.current = w;
     }
     return worker.current;
   };
-  const killWorker = () => {
-    worker.current?.terminate();
-    worker.current = null;
-  };
-  useEffect(() => () => killWorker(), []);
+  // 화면이 뜨면 워커를 미리 띄워 둔다
+  useEffect(() => {
+    getWorker();
+    return () => killWorker();
+  }, []);
 
   // 입력이 바뀌면 잠깐 기다렸다가 워커에서 실행. 앞 요청이 아직 돌고 있으면(느린 패턴) 워커를 새로 띄운다
   useEffect(() => {
@@ -76,17 +107,12 @@ export default function RegexTester() {
     }
     const id = ++seq.current;
     const t = setTimeout(() => {
-      if (pending.current !== null) killWorker();
-      if (killTimer.current) clearTimeout(killTimer.current);
+      if (pending.current !== null && ready.current) killWorker(); // 앞 요청이 아직 도는 중(느린 패턴)
+      clearKill();
       pending.current = id;
       setView((v) => (v.kind === 'done' ? v : { kind: 'busy' }));
       getWorker().postMessage({ id, pattern, flags, text, replacement: replaceOn ? replacement : null } satisfies RegexJob);
-      killTimer.current = setTimeout(() => {
-        if (pending.current !== id) return;
-        killWorker();
-        pending.current = null;
-        setView({ kind: 'timeout' });
-      }, TIMEOUT_MS);
+      if (ready.current) startKill(id);
     }, 120);
     return () => clearTimeout(t);
   }, [pattern, flags, text, replaceOn, replacement]);
@@ -160,6 +186,7 @@ export default function RegexTester() {
                 {fmt(TIMEOUT_MS / 1000)}초 안에 끝나지 않아 멈췄어요. (a+)+처럼 수량자가 겹친 패턴은 맞지 않는 글에서 경우의 수가 폭발할 수 있어요(백트래킹). 패턴을 줄이거나 글을 나눠 보세요.
               </div>
             )}
+            {view.kind === 'broken' && <div className="alert error">정규식 실행기를 불러오지 못했어요. 새로고침해 보세요.</div>}
             {error && <div className="alert error">정규식 오류: {error}</div>}
             {result && (
               <span>

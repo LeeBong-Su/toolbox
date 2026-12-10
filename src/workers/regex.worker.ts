@@ -9,11 +9,10 @@ export interface RegexJob {
   replacement: string | null;
 }
 
-export interface RegexReply {
-  id: number;
-  result: RunResult | { error: string };
-  ms: number;
-}
+export type RegexReply =
+  | { id: number; result: RunResult | { error: string }; ms: number }
+  /** 워커가 뜬 직후 한 번: 화면은 이걸 받은 뒤부터 시간 제한을 잰다 (워커 파일 내려받는 시간은 빼려고) */
+  | { ready: true };
 
 self.onmessage = (e: MessageEvent<RegexJob>) => {
   const { id, pattern, flags, text, replacement } = e.data;
@@ -21,3 +20,5 @@ self.onmessage = (e: MessageEvent<RegexJob>) => {
   const result = runRegex(pattern, flags, text, replacement);
   (self as unknown as Worker).postMessage({ id, result, ms: performance.now() - t0 } satisfies RegexReply);
 };
+
+(self as unknown as Worker).postMessage({ ready: true } satisfies RegexReply);
