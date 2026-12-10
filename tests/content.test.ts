@@ -21,11 +21,12 @@ import { REGEX_EXAMPLES, runRegex, toSqlRegex, type RunResult } from '@/lib/rege
 import YAML from 'yaml';
 import { isAmbiguous, jsonToYaml, yamlToJson } from '@/lib/yamlJson';
 import { ESCAPE_FORMATS, escapeText, unescapeText } from '@/lib/unicodeEscape';
+import { SYMBOL_PRESETS, charSets, checkPassword, countPasswords, defaultPasswordOptions, log2Big } from '@/lib/password';
 import { SQLSERVER_MAX_ROWS, dateLiteral, defaultSqlOptions, inferColumns, parseDateTime, parseNumber, quoteIdent, sqlType, stringLiteral } from '@/lib/csvSql';
 import { anniversary, avgWagePeriods, calcSeverance, retirementTax, wagesFromMonthly } from '@/lib/severance';
 
 /** 1차 대상 (이 순서로 작업) */
-const TARGETS = ['pdf/merge', 'pdf/split', 'image/heic', 'calc/salary', 'date/age', 'text/count', 'image/convert', 'pdf/to-image', 'pdf/image-to-pdf', 'date/calculator', 'calc/year-end-tax', 'dev/subnet', 'pdf/organize', 'text/clean', 'calc/severance', 'dev/charset', 'dev/csv-sql', 'dev/regex', 'dev/yaml-json', 'dev/unicode-escape'];
+const TARGETS = ['pdf/merge', 'pdf/split', 'image/heic', 'calc/salary', 'date/age', 'text/count', 'image/convert', 'pdf/to-image', 'pdf/image-to-pdf', 'date/calculator', 'calc/year-end-tax', 'dev/subnet', 'pdf/organize', 'text/clean', 'calc/severance', 'dev/charset', 'dev/csv-sql', 'dev/regex', 'dev/yaml-json', 'dev/unicode-escape', 'dev/password'];
 const CALCULATORS = ['calc/salary', 'date/age', 'date/calculator', 'calc/year-end-tax', 'dev/subnet', 'calc/severance'];
 const MIN_CHARS = 600;
 
@@ -35,7 +36,7 @@ const all = (k: string) => {
 };
 
 describe('본문 구성', () => {
-  it('대상 20쪽 모두 본문이 있고, 사용 가능한 도구에만 있다', () => {
+  it('대상 21쪽 모두 본문이 있고, 사용 가능한 도구에만 있다', () => {
     for (const k of TARGETS) expect(toolContent[k], k).toBeDefined();
     const ready = new Set(readyTools.map(toolKey));
     for (const k of Object.keys(toolContent)) expect(ready.has(k), k).toBe(true);
@@ -421,6 +422,38 @@ describe('본문 예시 숫자 = 실제 계산 결과', () => {
     expect(readFileSync('src/components/ui/CopyButton.tsx', 'utf8')).toContain('복사'); // 카드마다 '복사' 버튼
     expect(text).toContain('JavaScript·JSON·Java (.properties)');
     expect(ESCAPE_FORMATS.find((f) => f.id === 'js')!.label).toBe('JavaScript·JSON·Java (.properties)');
+  });
+
+  it('비밀번호 생성기: 비트 수, 기호 세트, 정책 예시, 화면 이름', () => {
+    const text = all('dev/password');
+    const bits = (length: number) => log2Big(countPasswords({ ...defaultPasswordOptions, length }));
+    expect(charSets(defaultPasswordOptions).pool.length).toBe(90);
+    expect(text).toContain('90종');
+    expect(bits(16).toFixed(1)).toBe('103.6');
+    expect(text).toContain('103.6비트');
+    expect([bits(12), bits(16), bits(20)].map((b) => b.toFixed(1))).toEqual(['77.4', '103.6', '129.7']);
+    for (const x of ['12자는 약 77.4비트', '16자는 약 103.6비트', '20자는 약 129.7비트']) expect(text).toContain(x);
+    expect(defaultPasswordOptions.length).toBe(16);
+    expect(SYMBOL_PRESETS.url.chars).toBe('-._~');
+    expect(SYMBOL_PRESETS.oracle.chars).toBe('_$#');
+    for (const c of ['"', "'", '\\', '`']) expect(SYMBOL_PRESETS.common.chars).not.toContain(c);
+    expect(checkPassword('Abcdefg1!').mysqlMedium).toBe(true);
+    expect(checkPassword('abcdefg1!').mysqlMedium).toBe(false);
+    expect(checkPassword('Ab1-x.y_z~').urlSafe).toBe(true);
+    expect(checkPassword('a@b').urlSafe).toBe(false);
+    expect(checkPassword('A#1').optionFileSafe).toBe(false);
+    const ui = readFileSync('src/features/dev/PasswordTool.tsx', 'utf8');
+    expect(ui).toContain('min={4} max={128}');
+    expect(ui).toContain('min={1} max={20}');
+    expect(ui).toContain('RATE = 1e12');
+    for (const label of ['다시 만들기', '모두 복사', '고른 종류마다 하나 이상', '첫 글자는 영문자로', '헷갈리는 글자 빼기', '직접 입력', 'MySQL MEDIUM 통과']) {
+      expect(ui, label).toContain(label);
+      expect(text, label).toContain(label);
+    }
+    for (const k of ['common', 'url', 'oracle'] as const) {
+      const name = SYMBOL_PRESETS[k].label.replace(/ \(.*\)$/, '');
+      expect(text, name).toContain(name);
+    }
   });
 });
 

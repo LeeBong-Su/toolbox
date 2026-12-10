@@ -209,6 +209,11 @@ export const toolSeo: Record<string, ToolSeo> = {
     description: 'UUID v4·v7·v1·v5와 ULID를 여러 개 한 번에 만들고, 붙여 넣은 UUID의 버전과 안에 든 시각, MySQL·Oracle·SQL Server용 표기를 보여 줘요. 브라우저의 암호학적 난수(crypto)로 만들어요.',
     appCategory: 'DeveloperApplication',
   },
+  'dev/password': {
+    title: '비밀번호 생성기 (DB·접속 URL에 안전한 기호)',
+    description: '브라우저의 암호학적 난수로 비밀번호를 만들어요. 길이·글자 종류·기호 세트를 고르고, MySQL validate_password 통과 여부와 Oracle·접속 URL·my.cnf에 그대로 쓸 수 있는지 알려 줘요.',
+    appCategory: 'DeveloperApplication',
+  },
   'dev/unicode-escape': {
     title: '유니코드 이스케이프 변환 (\\uXXXX·HTML·SQL)',
     description: '한글·이모지를 \\uAC00, \\u{1F600}, &#xAC00;, CSS, UTF-8 바이트와 PostgreSQL U&·Oracle UNISTR·SQL Server NCHAR·MySQL X 리터럴로 바꾸고, 섞여 있는 이스케이프를 한 번에 풀어요.',

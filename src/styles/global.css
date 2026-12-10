@@ -734,6 +734,20 @@ details.yet-step[open] > summary b::before { content: '▾ '; }
 .rx-notes li.error::marker, .rx-notes li.error { color: var(--danger); }
 .rx-notes li.warn::marker { color: var(--danger); }
 
+/* ── 비밀번호 생성기 ── */
+.pw-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px 24px; align-items: start; }
+.pw-opts fieldset { margin: 0; padding: 0; border: 0; min-width: 0; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.pw-opts legend { padding: 0; margin-bottom: 6px; font-weight: 700; font-size: 14px; }
+.pw-opts select.input, .pw-opts input.mono { align-self: stretch; }
+.pw-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.pw-row { display: flex; align-items: center; gap: 8px; }
+.pw-text { flex: 1; min-width: 0; font-size: 17px; padding: 8px 12px; border-radius: var(--radius-sm); background: var(--surface-2); word-break: break-all; letter-spacing: 0.02em; }
+.pw-text .pw-d { color: #2563eb; }
+.pw-text .pw-s { color: #dc2626; }
+[data-theme='dark'] .pw-text .pw-d { color: #60a5fa; }
+[data-theme='dark'] .pw-text .pw-s { color: #f87171; }
+.pw-badges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+
 /* ── 유니코드 이스케이프 ── */
 .ue-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; }
 .ue-grid > .card + .card { margin-top: 0; }
