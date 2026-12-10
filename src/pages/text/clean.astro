@@ -1,0 +1,9 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import TextClean from '@/features/text/TextClean';
+import { getTool } from '@/tools/registry';
+---
+
+<ToolLayout tool={getTool('text', 'clean')}>
+  <TextClean client:load />
+</ToolLayout>

@@ -75,6 +75,7 @@ export const tools: Tool[] = [
 
   // ── 텍스트 ─────────────────────────────────
   { slug: 'count', category: 'text', name: '글자 수 세기', description: '공백 포함·제외 글자 수, 바이트 (자소서용)', keywords: ['count', 'characters', '글자수', '자소서', '바이트'], status: 'ready' },
+  { slug: 'clean', category: 'text', name: '텍스트 정리', description: 'PDF 복사 글 줄바꿈 합치기, 공백·빈 줄·중복 줄 정리, 정렬, 찾아 바꾸기', keywords: ['줄바꿈 제거', '줄바꿈 합치기', '엔터 제거', 'pdf 복사', '공백 제거', '빈 줄 제거', '중복 제거', '중복 줄', '정렬', '가나다순', '찾아 바꾸기', '바꾸기', 'replace', 'regex', '정규식', 'dedupe', 'sort', 'trim', 'sql in', '따옴표', '텍스트 정리'], status: 'ready' },
   { slug: 'diff', category: 'text', name: '텍스트 비교', description: '두 글의 차이를 줄·단어·글자 단위로 (좌우 나란히)', keywords: ['diff', 'compare', '비교', '차이', '변경'], status: 'ready' },
   { slug: 'ko-en', category: 'text', name: '한영 오타 변환', description: 'dkssud → 안녕, ㅗ디ㅣㅐ → hello (두벌식)', keywords: ['한영', '오타', '자판', '한영전환', '두벌식', 'dkssud'], status: 'ready' },
 

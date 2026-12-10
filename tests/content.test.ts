@@ -13,9 +13,10 @@ import { CHILD_CREDIT } from '@/data/yearEndTax2026';
 import { awsUsable, cidrText, formatIPv4, netmaskOf, parseBlock, rangeToCidrs, subnetInfo, wildcardOf } from '@/lib/ip';
 import { addDays, addMonths, daysBetween, diffYMD, formatYMD, internationalAge, nextBirthday, yearAge } from '@/lib/date';
 import { textStats } from '@/lib/text';
+import { cleanPresets, cleanText } from '@/lib/textClean';
 
 /** 1차 대상 (이 순서로 작업) */
-const TARGETS = ['pdf/merge', 'pdf/split', 'image/heic', 'calc/salary', 'date/age', 'text/count', 'image/convert', 'pdf/to-image', 'pdf/image-to-pdf', 'date/calculator', 'calc/year-end-tax', 'dev/subnet', 'pdf/organize'];
+const TARGETS = ['pdf/merge', 'pdf/split', 'image/heic', 'calc/salary', 'date/age', 'text/count', 'image/convert', 'pdf/to-image', 'pdf/image-to-pdf', 'date/calculator', 'calc/year-end-tax', 'dev/subnet', 'pdf/organize', 'text/clean'];
 const CALCULATORS = ['calc/salary', 'date/age', 'date/calculator', 'calc/year-end-tax', 'dev/subnet'];
 const MIN_CHARS = 600;
 
@@ -25,7 +26,7 @@ const all = (k: string) => {
 };
 
 describe('본문 구성', () => {
-  it('대상 13쪽 모두 본문이 있고, 사용 가능한 도구에만 있다', () => {
+  it('대상 14쪽 모두 본문이 있고, 사용 가능한 도구에만 있다', () => {
     for (const k of TARGETS) expect(toolContent[k], k).toBeDefined();
     const ready = new Set(readyTools.map(toolKey));
     for (const k of Object.keys(toolContent)) expect(ready.has(k), k).toBe(true);
@@ -190,6 +191,29 @@ describe('본문 예시 숫자 = 실제 계산 결과', () => {
     }
     expect(ui).toContain("e.key === 'Delete'");
     expect(ui).toContain("e.key.toLowerCase() === 'z'");
+  });
+
+  it('텍스트 정리: 본문 예시와 버튼 이름', () => {
+    const text = all('text/clean');
+    // 정규식 예시
+    expect(cleanText('2026-12-10', { find: '(\\d+)-(\\d+)-(\\d+)', replace: '$1년 $2월 $3일', regex: true }).text).toBe('2026년 12월 10일');
+    for (const x of ['(\\d+)-(\\d+)-(\\d+)', '$1년 $2월 $3일', '2026년 12월 10일']) expect(text).toContain(x);
+    // 쪽 번호 줄: \n까지 지우면 문단이 이어지고, $로 끝내면 빈 줄이 남아 나뉜다
+    const page = '문단이 쪽 끝에서\n- 3 -\n다음 쪽으로 이어져요.';
+    expect(cleanText(page, { ...cleanPresets.pdf, find: '^- \\d+ -\\n', regex: true }).text).toBe('문단이 쪽 끝에서 다음 쪽으로 이어져요.');
+    expect(cleanText(page, { ...cleanPresets.pdf, find: '^- \\d+ -$', regex: true }).text).toBe('문단이 쪽 끝에서\n\n다음 쪽으로 이어져요.');
+    expect(text).toContain('^- \\d+ -\\n');
+    // SQL IN 목록
+    expect(cleanText("abc\nO'Neil\n\nabc", cleanPresets.sqlIn).text).toBe("'abc', 'O''Neil'");
+    expect(text).toContain("'abc', 'O''Neil'");
+    // 정렬 순서
+    expect(cleanText('항목10\n항목2\nBanana\nb\napple\nA', { sort: 'asc' }).text).toBe('항목2\n항목10\nA\napple\nb\nBanana');
+    expect(text).toContain('A, apple, b, Banana');
+    const ui = readFileSync('src/features/text/TextClean.tsx', 'utf8');
+    for (const label of ['PDF에서 복사한 글', '목록 정리', 'SQL IN 목록', '결과 복사', '.txt로 저장', '결과를 원문으로', '한글 사이는 붙이기', '한 줄로 잇기', '마침표·물음표로 끝난 줄은 줄바꿈 남기기', '이어진 공백을 하나로', '줄 앞뒤 공백 지우기', '문단 안의 줄바꿈 합치기', '정규식', '줄 꾸미기']) {
+      expect(ui, label).toContain(label);
+      expect(text, label).toContain(label);
+    }
   });
 });
 

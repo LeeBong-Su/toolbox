@@ -688,6 +688,15 @@ details.yet-step[open] > summary b::before { content: '▾ '; }
   .po-grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
 }
 
+/* ── 텍스트 정리 ── */
+.tc-text { min-height: 280px; font-family: var(--mono); font-size: 13.5px; font-weight: 400; line-height: 1.6; }
+.tc-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 18px 24px; }
+.tc-opts fieldset { margin: 0; padding: 0; border: 0; min-width: 0; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.tc-opts legend { padding: 0; margin-bottom: 6px; font-weight: 700; font-size: 14px; }
+.tc-opts .field { align-self: stretch; }
+.tc-opts p { margin: 0; }
+.tc-stats { font-variant-numeric: tabular-nums; }
+
 /* ── 도구 본문 (사용법·자주 묻는 질문 등, src/tools/content.ts) ── */
 /* 도구 UI와 본문 사이 여백. 나중에 광고를 넣을 자리라 높이를 비워 둔다 */
 .tool-content-gap { height: 56px; }
