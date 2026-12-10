@@ -16,10 +16,12 @@ import { textStats } from '@/lib/text';
 import { cleanPresets, cleanText } from '@/lib/textClean';
 import { breakCp949AsLatin1, breakUtf8AsCp949, breakUtf8AsLatin1, decodeUtf8, inspectText, recoverText } from '@/lib/charset';
 import { cp949DecodeTable, encodeCp949, koreanCharsetOf } from '@/lib/cp949';
+import { decodeTextFile } from '@/lib/csv';
+import { SQLSERVER_MAX_ROWS, dateLiteral, defaultSqlOptions, inferColumns, parseDateTime, parseNumber, quoteIdent, sqlType, stringLiteral } from '@/lib/csvSql';
 import { anniversary, avgWagePeriods, calcSeverance, retirementTax, wagesFromMonthly } from '@/lib/severance';
 
 /** 1차 대상 (이 순서로 작업) */
-const TARGETS = ['pdf/merge', 'pdf/split', 'image/heic', 'calc/salary', 'date/age', 'text/count', 'image/convert', 'pdf/to-image', 'pdf/image-to-pdf', 'date/calculator', 'calc/year-end-tax', 'dev/subnet', 'pdf/organize', 'text/clean', 'calc/severance', 'dev/charset'];
+const TARGETS = ['pdf/merge', 'pdf/split', 'image/heic', 'calc/salary', 'date/age', 'text/count', 'image/convert', 'pdf/to-image', 'pdf/image-to-pdf', 'date/calculator', 'calc/year-end-tax', 'dev/subnet', 'pdf/organize', 'text/clean', 'calc/severance', 'dev/charset', 'dev/csv-sql'];
 const CALCULATORS = ['calc/salary', 'date/age', 'date/calculator', 'calc/year-end-tax', 'dev/subnet', 'calc/severance'];
 const MIN_CHARS = 600;
 
@@ -29,7 +31,7 @@ const all = (k: string) => {
 };
 
 describe('본문 구성', () => {
-  it('대상 16쪽 모두 본문이 있고, 사용 가능한 도구에만 있다', () => {
+  it('대상 17쪽 모두 본문이 있고, 사용 가능한 도구에만 있다', () => {
     for (const k of TARGETS) expect(toolContent[k], k).toBeDefined();
     const ready = new Set(readyTools.map(toolKey));
     for (const k of Object.keys(toolContent)) expect(ready.has(k), k).toBe(true);
@@ -266,6 +268,40 @@ describe('본문 예시 숫자 = 실제 계산 결과', () => {
     expect(decodeUtf8(encodeCp949('안녕하세요')!, false)).toMatch(/\ufffd/);
     const ui = readFileSync('src/features/dev/CharsetTool.tsx', 'utf8');
     for (const label of ['되살린 글', '가장 그럴듯해요', '이걸로 검사', '정리하기', 'NFC로 합치기', '글자별 바이트', '표시가 있는 글자만']) {
+      expect(ui, label).toContain(label);
+      expect(text, label).toContain(label);
+    }
+  });
+
+  it('CSV → SQL: 날짜·숫자 예시, DB별 규칙, 화면 이름', () => {
+    const text = all('dev/csv-sql');
+    for (const s of ['2026-12-10', '2026/12/10', '2026.12.10', '2026-12-10 오후 2:30']) expect(parseDateTime(s), s).not.toBeNull();
+    expect(dateLiteral(parseDateTime('2026-12-10')!, false, 'sqlserver')).toBe("'20261210'");
+    expect(dateLiteral(parseDateTime('2026-12-10 오후 2:30')!, true, 'sqlserver')).toBe("'2026-12-10T14:30:00'");
+    expect(dateLiteral(parseDateTime('2026-12-10')!, false, 'oracle')).toBe("DATE '2026-12-10'");
+    for (const x of ['20261210', '2026-12-10T14:30:00', '1,234,567', "O''Neil", '`이름`', '"이름"', '[이름]', '0012', '01012345678', '1012345678']) expect(text, x).toContain(x);
+    expect(parseNumber('1,234,567')!.text).toBe('1234567');
+    for (const s of ['0012', '01012345678']) expect(parseNumber(s)).toBeNull();
+    expect(stringLiteral("O'Neil", { dialect: 'mysql', backslash: true, nPrefix: true })).toBe("'O''Neil'");
+    expect(stringLiteral('a\\b', { dialect: 'mysql', backslash: true, nPrefix: true })).toBe("'a\\\\b'");
+    expect(stringLiteral('가', { dialect: 'sqlserver', backslash: true, nPrefix: true })).toBe("N'가'");
+    expect(['mysql', 'postgresql', 'sqlserver'].map((d) => quoteIdent('이름', d as 'mysql', 'auto'))).toEqual(['`이름`', '"이름"', '[이름]']);
+    for (const w of ['order', 'user']) expect(quoteIdent(w, 'mysql', 'auto')).toBe('`' + w + '`');
+    expect(SQLSERVER_MAX_ROWS).toBe(1000);
+    expect(text).toContain('1,000행');
+    expect(defaultSqlOptions.batch).toBe(500);
+    expect(text).toContain('500행');
+    const col = (v: string) => inferColumns(['c'], [[v]], { emptyAs: 'null', nullTokens: true, trim: false })[0];
+    expect([sqlType(col('3000000000'), 'integer', 'mysql'), sqlType(col('1'), 'integer', 'mysql')]).toEqual(['BIGINT', 'INT']);
+    expect(sqlType(col('x'.repeat(1001)), 'text', 'mysql')).toBe('TEXT');
+    expect(sqlType(col('x'.repeat(4001)), 'text', 'oracle')).toBe('CLOB');
+    expect(sqlType(col('x'.repeat(4001)), 'text', 'sqlserver')).toBe('NVARCHAR(MAX)');
+    // CP949 파일을 알아서 읽는다
+    expect(decodeTextFile(encodeCp949('이름\n홍길동')!).encoding).toBe('cp949');
+    const ui = readFileSync('src/features/dev/CsvSqlTool.tsx', 'utf8');
+    expect(ui).toContain('SHOW_MAX = 300_000');
+    expect(text).toContain('300,000자');
+    for (const label of ['첫 줄은 컬럼 이름', '컬럼', 'SQL 컬럼 이름', '값 처리', '한 INSERT 문에 넣을 행 수', '트랜잭션으로 감싸기', 'CREATE TABLE도 만들기', '.sql로 저장', '필요할 때만', '항상', "빈 문자열('')로 넣기", '빈 칸', 'NULL·\\N이라고 적힌 칸은 NULL로', '백슬래시(\\)를 \\\\로 이스케이프']) {
       expect(ui, label).toContain(label);
       expect(text, label).toContain(label);
     }

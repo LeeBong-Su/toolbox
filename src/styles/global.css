@@ -700,6 +700,23 @@ details.yet-step[open] > summary b::before { content: '▾ '; }
 .cs-table tr.flagged td { background: var(--warning-soft); }
 .cs-ch { font-size: 18px; }
 
+/* ── CSV → SQL INSERT ── */
+.cq-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px 24px; }
+.cq-opts fieldset { margin: 0; padding: 0; border: 0; min-width: 0; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.cq-opts legend { padding: 0; margin-bottom: 6px; font-weight: 700; font-size: 14px; }
+.cq-opts .field { align-self: stretch; }
+.cq-cols td { vertical-align: middle; }
+.cq-cols .input { min-width: 120px; padding: 6px 8px; }
+.cq-cols tr.off td { opacity: 0.45; }
+.table.cq-cols th, .table.cq-cols td { text-align: left; }
+.table.cq-cols th:first-child, .table.cq-cols td:first-child { text-align: center; }
+.table.cq-cols th:last-child, .table.cq-cols td:last-child { text-align: right; }
+.cq-sample { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cq-warns { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; }
+.cq-warns:empty { display: none; }
+.cq-warns li.warn::marker { color: var(--danger); }
+.cq-out { min-height: 320px; font-size: 13px; font-weight: 400; line-height: 1.55; white-space: pre; }
+
 /* ── 퇴직금 계산기 ── */
 .sev-table td, .sev-table th { white-space: nowrap; }
 .sev-table td:nth-child(n + 2), .sev-table th:nth-child(n + 2) { text-align: right; }

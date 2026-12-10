@@ -1,0 +1,9 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import CsvSqlTool from '@/features/dev/CsvSqlTool';
+import { getTool } from '@/tools/registry';
+---
+
+<ToolLayout tool={getTool('dev', 'csv-sql')}>
+  <CsvSqlTool client:load />
+</ToolLayout>
