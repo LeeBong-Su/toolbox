@@ -22,11 +22,12 @@ import YAML from 'yaml';
 import { isAmbiguous, jsonToYaml, yamlToJson } from '@/lib/yamlJson';
 import { ESCAPE_FORMATS, escapeText, unescapeText } from '@/lib/unicodeEscape';
 import { SYMBOL_PRESETS, charSets, checkPassword, countPasswords, defaultPasswordOptions, log2Big } from '@/lib/password';
+import { applyMode, parseRwx, toRwx, umaskResult } from '@/lib/chmod';
 import { SQLSERVER_MAX_ROWS, dateLiteral, defaultSqlOptions, inferColumns, parseDateTime, parseNumber, quoteIdent, sqlType, stringLiteral } from '@/lib/csvSql';
 import { anniversary, avgWagePeriods, calcSeverance, retirementTax, wagesFromMonthly } from '@/lib/severance';
 
 /** 1차 대상 (이 순서로 작업) */
-const TARGETS = ['pdf/merge', 'pdf/split', 'image/heic', 'calc/salary', 'date/age', 'text/count', 'image/convert', 'pdf/to-image', 'pdf/image-to-pdf', 'date/calculator', 'calc/year-end-tax', 'dev/subnet', 'pdf/organize', 'text/clean', 'calc/severance', 'dev/charset', 'dev/csv-sql', 'dev/regex', 'dev/yaml-json', 'dev/unicode-escape', 'dev/password'];
+const TARGETS = ['pdf/merge', 'pdf/split', 'image/heic', 'calc/salary', 'date/age', 'text/count', 'image/convert', 'pdf/to-image', 'pdf/image-to-pdf', 'date/calculator', 'calc/year-end-tax', 'dev/subnet', 'pdf/organize', 'text/clean', 'calc/severance', 'dev/charset', 'dev/csv-sql', 'dev/regex', 'dev/yaml-json', 'dev/unicode-escape', 'dev/password', 'dev/chmod'];
 const CALCULATORS = ['calc/salary', 'date/age', 'date/calculator', 'calc/year-end-tax', 'dev/subnet', 'calc/severance'];
 const MIN_CHARS = 600;
 
@@ -36,7 +37,7 @@ const all = (k: string) => {
 };
 
 describe('본문 구성', () => {
-  it('대상 21쪽 모두 본문이 있고, 사용 가능한 도구에만 있다', () => {
+  it('대상 22쪽 모두 본문이 있고, 사용 가능한 도구에만 있다', () => {
     for (const k of TARGETS) expect(toolContent[k], k).toBeDefined();
     const ready = new Set(readyTools.map(toolKey));
     for (const k of Object.keys(toolContent)) expect(ready.has(k), k).toBe(true);
@@ -457,6 +458,38 @@ describe('본문 예시 숫자 = 실제 계산 결과', () => {
       const name = SYMBOL_PRESETS[k].label.replace(/ \(.*\)$/, '');
       expect(text, name).toContain(name);
     }
+  });
+
+  it('chmod 계산기: 본문 예시를 계산기로 다시 계산', () => {
+    const text = all('dev/chmod');
+    expect(toRwx(0o775)).toBe('rwxrwxr-x');
+    expect(toRwx(0o2775)).toBe('rwxrwsr-x');
+    expect(text).toContain('2775는 775(rwxrwxr-x)에 setgid를 켠 것이라 ls -l에는 rwxrwsr-x로 보여요');
+    expect(parseRwx('drwxr-x---.')).toEqual({ mode: 0o750, type: 'd' });
+    expect(text).toContain('drwxr-x---.');
+    // 디렉터리 setgid 보존
+    expect(applyMode(0o2755, '755', true)).toBe(0o2755);
+    for (const m of ['00755', '=755', '-6000', 'g-s']) expect(applyMode(0o2755, m, true), m).toBe(0o755);
+    expect(applyMode(0o2755, '755', false)).toBe(0o755);
+    for (const x of ['chmod 00755', 'chmod =755', 'chmod -6000', 'chmod g-s', '2755가 그대로 남아요']) expect(text).toContain(x);
+    // umask
+    expect(applyMode(0o444, '+w', false, 0o022)).toBe(0o644);
+    expect(applyMode(0o444, 'a+w', false, 0o022)).toBe(0o666);
+    expect(umaskResult(0o022)).toEqual({ file: 0o644, dir: 0o755 });
+    expect(umaskResult(0o027)).toEqual({ file: 0o640, dir: 0o750 });
+    expect(text).toContain('umask 027이면 640과 750');
+    expect(text).toContain('3,000건(틀린 모드 113건 포함)');
+    const tests = readFileSync('tests/chmod.test.ts', 'utf8');
+    expect(tests).toContain('무작위 3,000건(틀린 모드 113건 포함)');
+    // 프리셋 문구 = 화면
+    const ui = readFileSync('src/features/dev/ChmodTool.tsx', 'utf8');
+    for (const [mode, label] of [['0o644', '일반 파일'], ['0o600', 'SSH 개인 키·~/.my.cnf·~/.pgpass'], ['0o700', '~/.ssh·PostgreSQL 데이터 디렉터리'], ['0o750', 'PostgreSQL 데이터 디렉터리(그룹 읽기)'], ['0o2775', '공유 디렉터리(setgid)'], ['0o1777', '/tmp (sticky)']]) {
+      expect(ui, label).toContain(`mode: ${mode}, dir:`);
+      expect(ui, label).toContain(`label: '${label}'`);
+    }
+    for (const label of ['8진수', 'rwx 또는 ls -l 첫 칸', 'chmod 모드 적용해 보기', '이 결과를 위에 반영', 'umask로 새로 만들 때 권한', '기타 사용자도 쓸 수 있어요']) expect(text, label).toContain(label);
+    for (const label of ['8진수', 'rwx 또는 ls -l 첫 칸', 'chmod 모드 적용해 보기', '이 결과를 위에 반영', 'umask로 새로 만들 때 권한']) expect(ui, label).toContain(label);
+    expect(readFileSync('src/lib/chmod.ts', 'utf8')).toContain('기타 사용자도 쓸 수 있어요');
   });
 });
 
