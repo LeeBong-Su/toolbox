@@ -20,11 +20,12 @@ import { decodeTextFile } from '@/lib/csv';
 import { REGEX_EXAMPLES, runRegex, toSqlRegex, type RunResult } from '@/lib/regex';
 import YAML from 'yaml';
 import { isAmbiguous, jsonToYaml, yamlToJson } from '@/lib/yamlJson';
+import { ESCAPE_FORMATS, escapeText, unescapeText } from '@/lib/unicodeEscape';
 import { SQLSERVER_MAX_ROWS, dateLiteral, defaultSqlOptions, inferColumns, parseDateTime, parseNumber, quoteIdent, sqlType, stringLiteral } from '@/lib/csvSql';
 import { anniversary, avgWagePeriods, calcSeverance, retirementTax, wagesFromMonthly } from '@/lib/severance';
 
 /** 1차 대상 (이 순서로 작업) */
-const TARGETS = ['pdf/merge', 'pdf/split', 'image/heic', 'calc/salary', 'date/age', 'text/count', 'image/convert', 'pdf/to-image', 'pdf/image-to-pdf', 'date/calculator', 'calc/year-end-tax', 'dev/subnet', 'pdf/organize', 'text/clean', 'calc/severance', 'dev/charset', 'dev/csv-sql', 'dev/regex', 'dev/yaml-json'];
+const TARGETS = ['pdf/merge', 'pdf/split', 'image/heic', 'calc/salary', 'date/age', 'text/count', 'image/convert', 'pdf/to-image', 'pdf/image-to-pdf', 'date/calculator', 'calc/year-end-tax', 'dev/subnet', 'pdf/organize', 'text/clean', 'calc/severance', 'dev/charset', 'dev/csv-sql', 'dev/regex', 'dev/yaml-json', 'dev/unicode-escape'];
 const CALCULATORS = ['calc/salary', 'date/age', 'date/calculator', 'calc/year-end-tax', 'dev/subnet', 'calc/severance'];
 const MIN_CHARS = 600;
 
@@ -34,7 +35,7 @@ const all = (k: string) => {
 };
 
 describe('본문 구성', () => {
-  it('대상 19쪽 모두 본문이 있고, 사용 가능한 도구에만 있다', () => {
+  it('대상 20쪽 모두 본문이 있고, 사용 가능한 도구에만 있다', () => {
     for (const k of TARGETS) expect(toolContent[k], k).toBeDefined();
     const ready = new Set(readyTools.map(toolKey));
     for (const k of Object.keys(toolContent)) expect(ready.has(k), k).toBe(true);
@@ -380,6 +381,46 @@ describe('본문 예시 숫자 = 실제 계산 결과', () => {
       expect(ui, label).toContain(label);
       expect(text, label).toContain(label);
     }
+  });
+
+  it('유니코드 이스케이프: 형식 예시, 서로게이트, 화면 이름', () => {
+    const text = all('dev/unicode-escape');
+    const e = (s: string, f: Parameters<typeof escapeText>[1]) => escapeText(s, f, { all: false, lowercase: false }).text;
+    expect(ESCAPE_FORMATS.length).toBe(11);
+    expect(text).toContain('11가지 형식');
+    const shown: [string, string][] = [
+      [e('가', 'pg'), "U&'\\AC00'"],
+      [e('가', 'oracle'), "UNISTR('\\AC00')"],
+      [e('가', 'mssql'), 'NCHAR(44032)'],
+      [e('가', 'mysql'), "_utf8mb4 X'EAB080'"],
+      [e('😀', 'js'), '\\uD83D\\uDE00'],
+      [e('😀', 'es6'), '\\u{1F600}'],
+      [e('😀', 'python'), '\\U0001F600'],
+      [e('😀', 'pg'), "U&'\\+01F600'"],
+      [e('é', 'python'), '\\u00E9'],
+    ];
+    for (const [got, want] of shown) {
+      expect(got).toBe(want);
+      expect(text).toContain(want.replace(/^U&'(.*)'$/, '$1'));
+    }
+    const u = (s: string) => unescapeText(s, { controls: true, css: false }).text;
+    expect(u('\\xEA\\xB0\\x80')).toBe('가');
+    expect(u('\\xE9')).toBe('é');
+    expect(u('\\uD83D\\uDE00')).toBe('😀');
+    expect(unescapeText('\\uD83D', { controls: true, css: false }).lone).toBe(1);
+    expect(u('C:\\new')).toBe('C:\new');
+    expect(unescapeText('C:\\dev', { controls: false, css: true }).text).not.toBe('C:\\dev');
+    expect(u('&amp;&lt;&gt;&quot;&apos;&nbsp;&copy;')).toBe('&<>"\'\u00a0&copy;');
+    expect(text).toContain('여섯 가지');
+    expect(e('a\\b', 'js')).toBe('a\\\\b');
+    const ui = readFileSync('src/features/dev/UnicodeEscapeTool.tsx', 'utf8');
+    for (const label of ['글 → 이스케이프', '이스케이프 → 글', '모든 글자 바꾸기', '16진수 소문자', '\\n·\\t 같은 이스케이프도 풀기', 'CSS 이스케이프(\\AC00)도 풀기']) {
+      expect(ui, label).toContain(label);
+      expect(text, label).toContain(label);
+    }
+    expect(readFileSync('src/components/ui/CopyButton.tsx', 'utf8')).toContain('복사'); // 카드마다 '복사' 버튼
+    expect(text).toContain('JavaScript·JSON·Java (.properties)');
+    expect(ESCAPE_FORMATS.find((f) => f.id === 'js')!.label).toBe('JavaScript·JSON·Java (.properties)');
   });
 });
 

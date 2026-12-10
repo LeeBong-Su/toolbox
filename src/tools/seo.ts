@@ -209,6 +209,11 @@ export const toolSeo: Record<string, ToolSeo> = {
     description: 'UUID v4·v7·v1·v5와 ULID를 여러 개 한 번에 만들고, 붙여 넣은 UUID의 버전과 안에 든 시각, MySQL·Oracle·SQL Server용 표기를 보여 줘요. 브라우저의 암호학적 난수(crypto)로 만들어요.',
     appCategory: 'DeveloperApplication',
   },
+  'dev/unicode-escape': {
+    title: '유니코드 이스케이프 변환 (\\uXXXX·HTML·SQL)',
+    description: '한글·이모지를 \\uAC00, \\u{1F600}, &#xAC00;, CSS, UTF-8 바이트와 PostgreSQL U&·Oracle UNISTR·SQL Server NCHAR·MySQL X 리터럴로 바꾸고, 섞여 있는 이스케이프를 한 번에 풀어요.',
+    appCategory: 'DeveloperApplication',
+  },
   'dev/yaml-json': {
     title: 'YAML ↔ JSON 변환기 (YAML 1.1·1.2 차이 검사)',
     description: 'YAML을 JSON으로, JSON을 YAML로 바꿔요. 오류는 줄·칸과 함께 알려 주고, yes·no·on·0755처럼 YAML 1.1과 1.2에서 다르게 읽히는 값을 짚어 줘요. 큰 정수도 자릿수 그대로 남겨요.',

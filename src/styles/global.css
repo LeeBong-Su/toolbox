@@ -734,6 +734,12 @@ details.yet-step[open] > summary b::before { content: '▾ '; }
 .rx-notes li.error::marker, .rx-notes li.error { color: var(--danger); }
 .rx-notes li.warn::marker { color: var(--danger); }
 
+/* ── 유니코드 이스케이프 ── */
+.ue-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; }
+.ue-grid > .card + .card { margin-top: 0; }
+.ue-card { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.ue-out { margin: 0; padding: 8px 10px; border-radius: var(--radius-sm); background: var(--surface-2); font-size: 13px; white-space: pre-wrap; word-break: break-all; max-height: 180px; overflow: auto; }
+
 /* ── YAML ↔ JSON ── */
 .yj-notes { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; }
 .yj-notes:empty { display: none; }
