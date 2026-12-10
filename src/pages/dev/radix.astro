@@ -1,0 +1,9 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import RadixTool from '@/features/dev/RadixTool';
+import { getTool } from '@/tools/registry';
+---
+
+<ToolLayout tool={getTool('dev', 'radix')}>
+  <RadixTool client:load />
+</ToolLayout>

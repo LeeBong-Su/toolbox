@@ -209,6 +209,11 @@ export const toolSeo: Record<string, ToolSeo> = {
     description: 'UUID v4·v7·v1·v5와 ULID를 여러 개 한 번에 만들고, 붙여 넣은 UUID의 버전과 안에 든 시각, MySQL·Oracle·SQL Server용 표기를 보여 줘요. 브라우저의 암호학적 난수(crypto)로 만들어요.',
     appCategory: 'DeveloperApplication',
   },
+  'dev/radix': {
+    title: '진법 변환기 (2진수·8진수·16진수·10진수, 2의 보수)',
+    description: '2·8·10·16진수와 2~36진수를 한 번에 바꿔요. 0x·0b·X\'…\' 표기를 알아서 읽고, 8~64비트 2의 보수와 켜진 비트, MySQL CONV·PostgreSQL to_hex·Oracle TO_CHAR 변환 SQL까지 보여 줘요.',
+    appCategory: 'DeveloperApplication',
+  },
   'dev/chmod': {
     title: 'chmod 계산기 (755·644·rwx 변환, umask)',
     description: '리눅스 파일 권한을 8진수(755)·rwx(rwxr-xr-x)·체크박스로 서로 바꿔요. setuid·setgid·sticky, g+w 같은 chmod 기호 모드를 적용한 결과, umask로 새 파일·디렉터리가 받는 권한까지 GNU chmod 규칙대로 계산해요.',

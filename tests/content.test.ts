@@ -23,11 +23,12 @@ import { isAmbiguous, jsonToYaml, yamlToJson } from '@/lib/yamlJson';
 import { ESCAPE_FORMATS, escapeText, unescapeText } from '@/lib/unicodeEscape';
 import { SYMBOL_PRESETS, charSets, checkPassword, countPasswords, defaultPasswordOptions, log2Big } from '@/lib/password';
 import { applyMode, parseRwx, toRwx, umaskResult } from '@/lib/chmod';
+import { mysqlFit, parseNumber as parseRadix, setBits, sqlConversions, toBase, widthInfo, type Parsed } from '@/lib/radix';
 import { SQLSERVER_MAX_ROWS, dateLiteral, defaultSqlOptions, inferColumns, parseDateTime, parseNumber, quoteIdent, sqlType, stringLiteral } from '@/lib/csvSql';
 import { anniversary, avgWagePeriods, calcSeverance, retirementTax, wagesFromMonthly } from '@/lib/severance';
 
 /** 1차 대상 (이 순서로 작업) */
-const TARGETS = ['pdf/merge', 'pdf/split', 'image/heic', 'calc/salary', 'date/age', 'text/count', 'image/convert', 'pdf/to-image', 'pdf/image-to-pdf', 'date/calculator', 'calc/year-end-tax', 'dev/subnet', 'pdf/organize', 'text/clean', 'calc/severance', 'dev/charset', 'dev/csv-sql', 'dev/regex', 'dev/yaml-json', 'dev/unicode-escape', 'dev/password', 'dev/chmod'];
+const TARGETS = ['pdf/merge', 'pdf/split', 'image/heic', 'calc/salary', 'date/age', 'text/count', 'image/convert', 'pdf/to-image', 'pdf/image-to-pdf', 'date/calculator', 'calc/year-end-tax', 'dev/subnet', 'pdf/organize', 'text/clean', 'calc/severance', 'dev/charset', 'dev/csv-sql', 'dev/regex', 'dev/yaml-json', 'dev/unicode-escape', 'dev/password', 'dev/chmod', 'dev/radix'];
 const CALCULATORS = ['calc/salary', 'date/age', 'date/calculator', 'calc/year-end-tax', 'dev/subnet', 'calc/severance'];
 const MIN_CHARS = 600;
 
@@ -37,7 +38,7 @@ const all = (k: string) => {
 };
 
 describe('본문 구성', () => {
-  it('대상 22쪽 모두 본문이 있고, 사용 가능한 도구에만 있다', () => {
+  it('대상 23쪽 모두 본문이 있고, 사용 가능한 도구에만 있다', () => {
     for (const k of TARGETS) expect(toolContent[k], k).toBeDefined();
     const ready = new Set(readyTools.map(toolKey));
     for (const k of Object.keys(toolContent)) expect(ready.has(k), k).toBe(true);
@@ -490,6 +491,43 @@ describe('본문 예시 숫자 = 실제 계산 결과', () => {
     for (const label of ['8진수', 'rwx 또는 ls -l 첫 칸', 'chmod 모드 적용해 보기', '이 결과를 위에 반영', 'umask로 새로 만들 때 권한', '기타 사용자도 쓸 수 있어요']) expect(text, label).toContain(label);
     for (const label of ['8진수', 'rwx 또는 ls -l 첫 칸', 'chmod 모드 적용해 보기', '이 결과를 위에 반영', 'umask로 새로 만들 때 권한']) expect(ui, label).toContain(label);
     expect(readFileSync('src/lib/chmod.ts', 'utf8')).toContain('기타 사용자도 쓸 수 있어요');
+  });
+
+  it('진법 변환기: 본문 예시를 계산기로 다시 계산', () => {
+    const text = all('dev/radix');
+    const p = (s: string, b: number | 'auto' = 'auto') => parseRadix(s, b) as Parsed;
+    expect(p("X'0FFF'").value).toBe(4095n);
+    expect(p("B'101'").value).toBe(5n);
+    expect(p('1,234,567').value).toBe(1234567n);
+    expect(p('0xFFFF_FFFF').value).toBe(0xffffffffn);
+    expect(p('0755')).toMatchObject({ value: 755n, leadingZero: true });
+    expect(toBase(widthInfo(-1n, 32).pattern!, 16, true)).toBe('FFFFFFFF');
+    expect(widthInfo(0xffffffffn, 32).asSigned).toBe(-1n);
+    expect(widthInfo(0xffn, 8).asSigned).toBe(-1n);
+    for (const x of ['-1은 32비트에서 FFFFFFFF', '0xFFFFFFFF를 부호 있는 32비트로 읽으면 -1']) expect(text).toContain(x);
+    expect(setBits(161n)).toEqual([0, 5, 7]);
+    expect(text).toContain('161이면 비트 0·5·7이 켜져 있어서 1 + 32 + 128');
+    expect(p('zz', 36).value).toBe(1295n);
+    expect(text).toContain("CONV(\\'zz\\', 36, 10) → 1295".replace(/\\'/g, "'"));
+    // SQL 문구 = 계산기가 만드는 SQL
+    const sql = (s: string, db: string) => sqlConversions(p(s)).find((g) => g.db === db)!;
+    expect(sql('0xff', 'mysql').lines.map((l) => l.sql)).toContain("SELECT CONV('ff', 16, 10);");
+    expect(sql('0xff', 'mysql').lines.map((l) => l.sql)).toContain('SELECT 0xFF + 0;');
+    expect(sql('-1', 'postgresql').lines.find((l) => l.sql === 'SELECT to_hex(-1);')?.result).toBe('ffffffff');
+    expect(sql('-9223372036854775807', 'postgresql').lines.find((l) => l.sql.startsWith('SELECT to_hex'))?.result).toBe('8000000000000001');
+    expect(sql('255', 'oracle').lines[0].sql).toBe("SELECT TO_CHAR(255, 'FMXX') FROM dual;");
+    expect(sql('255', 'oracle').lines[1].sql).toBe("SELECT TO_NUMBER('FF', 'XX') FROM dual;");
+    expect(sql('255', 'postgresql').lines.map((l) => l.sql)).toContain("SELECT ('x' || lpad('ff', 16, '0'))::bit(64)::bigint;");
+    expect(sql('18446744073709551616', 'mysql').unavailable).toContain("CONV('FFFFFFFFFFFFFFFFFF', 16, 10) → 18446744073709551615");
+    for (const x of ["CONV('FFFFFFFFFFFFFFFFFF', 16, 10)이 18446744073709551615", "CONV('0x1f', 16, 10)은 0", 'to_hex(-1)은 integer라 ffffffff', "('x' || lpad('ff', 16, '0'))::bit(64)::bigint", "TO_NUMBER('FF', 'XX')"]) expect(text, x).toContain(x);
+    expect(text).toContain('값 26개에서 나온 SQL 178줄');
+    expect(readFileSync('src/lib/radix.ts', 'utf8')).toContain('26개 값에서 나온 178줄');
+    expect(mysqlFit(127n).signed).toBe('TINYINT');
+    // 화면 이름
+    const ui = readFileSync('src/features/dev/RadixTool.tsx', 'utf8');
+    for (const label of ['변환할 수', '자릿수 묶어 보기', '비트 폭과 2의 보수', 'SQL로 바꾸기', '붙여 복사', "label: '직접'", "label: '자동'", "label: '8진'"]) expect(ui, label).toContain(label);
+    for (const label of ["'변환할 수'", "'자릿수 묶어 보기'", "'비트 폭과 2의 보수'", "'SQL로 바꾸기'", "'0x 붙여 복사'", "'직접'", "'자동'", "'8진'", "'켜진 비트'"]) expect(text, label).toContain(label);
+    expect(ui).toContain('켜진 비트');
   });
 });
 

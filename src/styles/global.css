@@ -734,6 +734,18 @@ details.yet-step[open] > summary b::before { content: '▾ '; }
 .rx-notes li.error::marker, .rx-notes li.error { color: var(--danger); }
 .rx-notes li.warn::marker { color: var(--danger); }
 
+/* ── 진법 변환기 ── */
+.rd-input { font-size: 18px; }
+.kv.rd-out dd:nth-of-type(odd) { font-size: 15px; }
+.rd-table-wrap { overflow-x: auto; }
+.table.rd-widths th, .table.rd-widths td { text-align: left; white-space: nowrap; }
+.rd-bits { display: flex; flex-wrap: wrap; gap: 4px; }
+.rd-sql h3 { margin: 0 0 6px; font-size: 14px; }
+.rd-sql ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.rd-sql li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.rd-sql code { font-size: 13px; word-break: break-all; }
+.rd-sql .rd-result { font-weight: 700; }
+
 /* ── chmod 계산기 ── */
 .cm-field { min-width: 0; }
 .cm-field .input { width: 110px; }
